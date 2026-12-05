@@ -330,6 +330,14 @@ static OSStatus HandleAudioDeviceIOProc(AudioDeviceID inDevice,
 
 #pragma mark - Audio Setup Methods
 
+- (CATapDescription *)tapDescription {
+  CATapDescription *desc = [[[CATapDescription alloc]
+      initStereoGlobalTapButExcludeProcesses:@[]] autorelease];
+  desc.privateTap = true;
+  desc.muteBehavior = CATapUnmuted;
+  return desc;
+}
+
 - (BOOL)setupAudioTapIfNeeded:(NSError **)error {
   if (_tapUID != NULL) {
     return YES;
@@ -337,16 +345,13 @@ static OSStatus HandleAudioDeviceIOProc(AudioDeviceID inDevice,
 
   scribe_log("AudioCaptureManager", "Setting up audio tap");
 
-  CATapDescription *desc =
-      [[CATapDescription alloc] initStereoGlobalTapButExcludeProcesses:@[]];
+  CATapDescription *desc = [self tapDescription];
 
   // Create a unique tap UID
   _tapUID = [NSUUID UUID];
 
   desc.name = [NSString stringWithFormat:@"audiorec-tap-%@", _tapUID];
   desc.UUID = _tapUID;
-  desc.privateTap = true;
-  desc.muteBehavior = CATapUnmuted;
 
   _tapObjectID = kAudioObjectUnknown;
   OSStatus ret = AudioHardwareCreateProcessTap(desc, &_tapObjectID);
