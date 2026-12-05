@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.16] - 2026-12-05
+
+### Removed
+
+- Mono sampling
+- Resampling
+
+### Added
+
+- Handling of non-interleaved audio taps
+
+### Fixed
+
+- Output wav files containing silence from incorrect audio tap
+
 ## [0.0.15] - 2026-10-01
 
 ### Changed

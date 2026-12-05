@@ -7,8 +7,6 @@
 #include <CoreAudio/CATapDescription.h>
 
 // Constants for audio format
-static const Float64 kTargetSampleRate = 22050.0;
-static const UInt32 kTargetChannelCount = 1;
 static const UInt32 kPreferredBufferSize =
     4096; // Added preferred buffer size (samples)
 
@@ -165,15 +163,16 @@ static AudioCaptureManager *sharedInstance = nil;
     return NO;
   }
 
-  // Captured data is downmixed and resampled before delivery (see
-  // handleAudioInput:), so report the delivered format rather than the
-  // aggregate device's native one. Queued on the main thread ahead of any
-  // audio data, which is only delivered once _isCapturing is set. The callback
-  // is captured instead of self so a pending block never keeps self alive.
+  // Queued on the main thread ahead of any audio data, which is only delivered
+  // once _isCapturing is set. The callback is captured instead of self so a
+  // pending block never keeps self alive.
   void (^formatCallback)(Float64, UInt32) = _audioFormatCallback;
   if (formatCallback) {
+    Float64 sampleRate = _sourceFormat.mSampleRate;
+    UInt32 numChannels = _sourceFormat.mChannelsPerFrame;
+
     dispatch_async(dispatch_get_main_queue(), ^{
-      formatCallback(kTargetSampleRate, kTargetChannelCount);
+      formatCallback(sampleRate, numChannels);
     });
   }
 
@@ -266,189 +265,67 @@ static OSStatus HandleAudioDeviceIOProc(AudioDeviceID inDevice,
       return;
     }
 
-    const AudioBuffer *buffer = &bufferList->mBuffers[0];
-    UInt32 numFrames = buffer->mDataByteSize / sizeof(Float32);
-
-    // Determine channel count based on source format
-    BOOL isInterleaved =
+    const UInt32 numBuffers = bufferList->mNumberBuffers;
+    const UInt32 numChannels = _sourceFormat.mChannelsPerFrame;
+    const BOOL isInterleaved =
         !(_sourceFormat.mFormatFlags & kAudioFormatFlagIsNonInterleaved);
-    UInt32 numChannels = _sourceFormat.mChannelsPerFrame;
-    if (numChannels == 0) {
-      numChannels = bufferList->mNumberBuffers;
-    }
 
-    // For interleaved data, adjust numFrames
-    if (isInterleaved) {
-      numFrames = numFrames / numChannels;
-    }
+    NSData *audioData = nil;
 
-    // Validate frame count
-    if (numFrames == 0) {
-      scribe_log("AudioCaptureManager", "Invalid frame count",
-                 OS_LOG_TYPE_ERROR);
-      return;
-    }
-
-    @try {
-      // Convert to mono
-      Float32 *monoBuffer = [self convertToMono:bufferList numFrames:numFrames];
-      if (!monoBuffer) {
+    if (isInterleaved || numChannels <= 1) {
+      // Sub-device input streams (e.g. an audio interface's own inputs) come
+      // first and the tap's stream is last.
+      const AudioBuffer *buffer = &bufferList->mBuffers[numBuffers - 1];
+      if (!buffer->mData || buffer->mDataByteSize == 0) {
+        return;
+      }
+      audioData = [[NSData alloc] initWithBytes:buffer->mData
+                                         length:buffer->mDataByteSize];
+    } else {
+      // Non-interleaved: the tap contributes one mono buffer per channel, and
+      // they are the last numChannels buffers in the list.
+      if (numBuffers < numChannels) {
+        scribe_log("AudioCaptureManager",
+                   "Fewer input buffers than tap channels", OS_LOG_TYPE_ERROR);
+        return;
+      }
+      const AudioBuffer *channelBuffers =
+          &bufferList->mBuffers[numBuffers - numChannels];
+      const UInt32 channelByteSize = channelBuffers[0].mDataByteSize;
+      const UInt32 numFrames = channelByteSize / sizeof(Float32);
+      if (numFrames == 0) {
         return;
       }
 
-      // Resample
-      UInt32 resampledFrameLength = 0;
-      Float32 *resampledBuffer = [self resampleBuffer:monoBuffer
-                                          inputFrames:numFrames
-                                         outputFrames:&resampledFrameLength];
-      free(monoBuffer);
-
-      if (!resampledBuffer) {
-        return;
-      }
-
-      // Create NSData safely
-      NSData *audioData =
-          [[NSData alloc] initWithBytes:resampledBuffer
-                                 length:resampledFrameLength * sizeof(Float32)];
-      free(resampledBuffer);
-
-      // Send to callback on main thread
-      if (audioData) {
-        dispatch_async(dispatch_get_main_queue(), ^{
-          if (self->_audioDataCallback) {
-            self->_audioDataCallback(audioData);
-          }
-        });
-      }
-    } @catch (NSException *exception) {
-      scribe_log("AudioCaptureManager",
-                 std::string("Exception in handleAudioInput: ") +
-                     std::string([exception.description UTF8String]),
-                 OS_LOG_TYPE_ERROR);
-    }
-  }
-}
-
-- (Float32 *)convertToMono:(const AudioBufferList *)bufferList
-                 numFrames:(UInt32)numFrames {
-  if (!bufferList || bufferList->mNumberBuffers == 0) {
-    scribe_log("AudioCaptureManager", "Invalid buffer list received",
-               OS_LOG_TYPE_ERROR);
-    return NULL;
-  }
-
-  const AudioBuffer *buffer = &bufferList->mBuffers[0];
-  if (!buffer->mData || buffer->mDataByteSize == 0) {
-    scribe_log("AudioCaptureManager", "Invalid buffer data received",
-               OS_LOG_TYPE_ERROR);
-    return NULL;
-  }
-
-  Float32 *samples = (Float32 *)buffer->mData;
-
-  // Determine channel count and format based on source format
-  BOOL isInterleaved =
-      !(_sourceFormat.mFormatFlags & kAudioFormatFlagIsNonInterleaved);
-  UInt32 numChannels = _sourceFormat.mChannelsPerFrame;
-  if (numChannels == 0) {
-    numChannels = bufferList->mNumberBuffers;
-  }
-
-  // Allocate mono buffer
-  Float32 *monoBuffer = (Float32 *)calloc(numFrames, sizeof(Float32));
-  if (!monoBuffer) {
-    scribe_log("AudioCaptureManager",
-               "Failed to allocate memory for mono buffer", OS_LOG_TYPE_ERROR);
-    return NULL;
-  }
-
-  // Merge channels to mono based on format
-  if (isInterleaved) {
-    // Handle interleave d format (all channels in one buffer)
-    for (UInt32 frame = 0; frame < numFrames; frame++) {
-      float sum = 0.0f;
       for (UInt32 channel = 0; channel < numChannels; channel++) {
-        sum += samples[frame * numChannels + channel];
+        if (!channelBuffers[channel].mData ||
+            channelBuffers[channel].mDataByteSize != channelByteSize) {
+          scribe_log("AudioCaptureManager", "Mismatched tap channel buffers",
+                     OS_LOG_TYPE_ERROR);
+          return;
+        }
       }
-      monoBuffer[frame] = sum / numChannels;
-    }
-  } else {
-    // Handle non-interleaved format (separate buffers for each channel)
-    for (UInt32 frame = 0; frame < numFrames; frame++) {
-      float sum = 0.0f;
+
+      NSMutableData *interleaved = [[NSMutableData alloc]
+          initWithLength:numFrames * numChannels * sizeof(Float32)];
+      Float32 *output = (Float32 *)interleaved.mutableBytes;
       for (UInt32 channel = 0; channel < numChannels; channel++) {
-        const AudioBuffer *channelBuffer = &bufferList->mBuffers[channel];
-        Float32 *channelData = (Float32 *)channelBuffer->mData;
-        sum += channelData[frame];
+        const Float32 *input = (const Float32 *)channelBuffers[channel].mData;
+        for (UInt32 frame = 0; frame < numFrames; frame++) {
+          output[frame * numChannels + channel] = input[frame];
+        }
       }
-      monoBuffer[frame] = sum / numChannels;
-    }
-  }
-
-  return monoBuffer;
-}
-
-- (Float32 *)resampleBuffer:(Float32 *)inputBuffer
-                inputFrames:(UInt32)inputFrames
-               outputFrames:(UInt32 *)outputFrames {
-  Float64 sourceRate = _sourceFormat.mSampleRate;
-  Float64 ratio = sourceRate / kTargetSampleRate;
-  UInt32 newFrameLength = (UInt32)(inputFrames / ratio);
-
-  if (newFrameLength == 0) {
-    scribe_log("AudioCaptureManager", "Invalid resampled frame length",
-               OS_LOG_TYPE_ERROR);
-    return NULL;
-  }
-
-  // Allocate buffer for resampled data
-  Float32 *resampledBuffer = (Float32 *)calloc(newFrameLength, sizeof(Float32));
-  if (!resampledBuffer) {
-    scribe_log("AudioCaptureManager",
-               "Failed to allocate memory for resampled buffer",
-               OS_LOG_TYPE_ERROR);
-    return NULL;
-  }
-
-  // Perform sinc sampling
-  const UInt32 windowSize = 16;
-  const UInt32 halfWindow = windowSize / 2;
-  const float M_2PI = 2.0f * M_PI;
-
-  for (UInt32 newIndex = 0; newIndex < newFrameLength; newIndex++) {
-    float position = newIndex * ratio;
-    int32_t centerIndex = (int32_t)floorf(position);
-    float fracOffset = position - centerIndex;
-    float sum = 0.0f;
-    float weightSum = 0.0f;
-
-    for (int32_t i = -(int32_t)halfWindow; i <= (int32_t)halfWindow; i++) {
-      int32_t sampleIndex = centerIndex + i;
-
-      if (sampleIndex < 0 || (UInt32)sampleIndex >= inputFrames) {
-        continue;
-      }
-
-      float x = fracOffset - i;
-      // Use normalized sinc function
-      float sincValue = (x == 0.0f) ? 1.0f : sinf(M_PI * x) / (M_PI * x);
-      // Blackman window for better frequency response
-      float windowValue = 0.42f -
-                          0.5f * cosf(M_PI * (i + halfWindow) / halfWindow) +
-                          0.08f * cosf(M_2PI * (i + halfWindow) / halfWindow);
-      float weight = sincValue * windowValue;
-
-      sum += inputBuffer[sampleIndex] * weight;
-      weightSum += weight;
+      audioData = interleaved;
     }
 
-    // Normalize by total weight
-    resampledBuffer[newIndex] = weightSum > 0.0f ? sum / weightSum : 0.0f;
+    // Send to callback on main thread
+    dispatch_async(dispatch_get_main_queue(), ^{
+      if (self->_audioDataCallback) {
+        self->_audioDataCallback(audioData);
+      }
+    });
+    [audioData release];
   }
-
-  *outputFrames = newFrameLength;
-  return resampledBuffer;
 }
 
 #pragma mark - Audio Setup Methods
@@ -461,7 +338,7 @@ static OSStatus HandleAudioDeviceIOProc(AudioDeviceID inDevice,
   scribe_log("AudioCaptureManager", "Setting up audio tap");
 
   CATapDescription *desc =
-      [[CATapDescription alloc] initMonoGlobalTapButExcludeProcesses:@[]];
+      [[CATapDescription alloc] initStereoGlobalTapButExcludeProcesses:@[]];
 
   // Create a unique tap UID
   _tapUID = [NSUUID UUID];
@@ -470,8 +347,6 @@ static OSStatus HandleAudioDeviceIOProc(AudioDeviceID inDevice,
   desc.UUID = _tapUID;
   desc.privateTap = true;
   desc.muteBehavior = CATapUnmuted;
-  desc.exclusive = false;
-  desc.mixdown = true;
 
   _tapObjectID = kAudioObjectUnknown;
   OSStatus ret = AudioHardwareCreateProcessTap(desc, &_tapObjectID);
@@ -488,6 +363,38 @@ static OSStatus HandleAudioDeviceIOProc(AudioDeviceID inDevice,
     return NO;
   }
 
+  AudioObjectPropertyAddress tapFormatAddress = {
+      .mSelector = kAudioTapPropertyFormat,
+      .mScope = kAudioObjectPropertyScopeGlobal,
+      .mElement = kAudioObjectPropertyElementMain};
+
+  AudioStreamBasicDescription tapFormat = {};
+  UInt32 tapFormatSize = sizeof(tapFormat);
+  ret = AudioObjectGetPropertyData(_tapObjectID, &tapFormatAddress, 0, NULL,
+                                   &tapFormatSize, &tapFormat);
+  if (ret != noErr) {
+    AudioHardwareDestroyProcessTap(_tapObjectID);
+    _tapObjectID = kAudioObjectUnknown;
+    _tapUID = NULL;
+    if (error) {
+      *error = [NSError
+          errorWithDomain:@"audio-capture-manager"
+                     code:ret
+                 userInfo:@{
+                   NSLocalizedDescriptionKey : @"Failed to get audio tap format"
+                 }];
+    }
+    return NO;
+  }
+
+  _sourceFormat = tapFormat;
+  scribe_log("AudioCaptureManager",
+             "Tap format: " + std::to_string(tapFormat.mSampleRate) + " Hz, " +
+                 std::to_string(tapFormat.mChannelsPerFrame) + " channels, " +
+                 ((tapFormat.mFormatFlags & kAudioFormatFlagIsNonInterleaved)
+                      ? "non-interleaved"
+                      : "interleaved"));
+
   scribe_log("AudioCaptureManager", "Audio tap setup successfully");
   return YES;
 }
@@ -501,37 +408,16 @@ static OSStatus HandleAudioDeviceIOProc(AudioDeviceID inDevice,
 
   scribe_log("AudioCaptureManager", "Setting up aggregate device");
 
-  // Get default input and output devices
-  AudioDeviceID inputDeviceID, outputDeviceID;
+  // Get default output device
+  AudioDeviceID outputDeviceID;
   UInt32 propertySize = sizeof(AudioDeviceID);
   AudioObjectPropertyAddress propertyAddress = {
-      .mSelector = kAudioHardwarePropertyDefaultInputDevice,
+      .mSelector = kAudioHardwarePropertyDefaultOutputDevice,
       .mScope = kAudioObjectPropertyScopeGlobal,
       .mElement = kAudioObjectPropertyElementMain};
 
-  // Get default input device
-  OSStatus status =
-      AudioObjectGetPropertyData(kAudioObjectSystemObject, &propertyAddress, 0,
-                                 NULL, &propertySize, &inputDeviceID);
-
-  if (status != noErr) {
-    if (error) {
-      *error = [NSError errorWithDomain:@"audio-capture-manager"
-                                   code:status
-                               userInfo:@{
-                                 NSLocalizedDescriptionKey :
-                                     @"Failed to get default input device"
-                               }];
-    }
-    return NO;
-  }
-
-  scribe_log("AudioCaptureManager",
-             "Got input device ID: " + std::to_string(inputDeviceID));
-
   // Get default output device
-  propertyAddress.mSelector = kAudioHardwarePropertyDefaultOutputDevice;
-  status =
+  OSStatus status =
       AudioObjectGetPropertyData(kAudioObjectSystemObject, &propertyAddress, 0,
                                  NULL, &propertySize, &outputDeviceID);
 
@@ -551,38 +437,17 @@ static OSStatus HandleAudioDeviceIOProc(AudioDeviceID inDevice,
              "Got output device ID: " + std::to_string(outputDeviceID));
 
   // Get device UIDs
-  CFStringRef inputUID, outputUID;
+  CFStringRef outputUID;
   AudioObjectPropertyAddress uidPropertyAddress = {
       .mSelector = kAudioDevicePropertyDeviceUID,
       .mScope = kAudioObjectPropertyScopeGlobal,
       .mElement = kAudioObjectPropertyElementMain};
 
   UInt32 dataSize = sizeof(CFStringRef);
-
-  status = AudioObjectGetPropertyData(inputDeviceID, &uidPropertyAddress, 0,
-                                      NULL, &dataSize, &inputUID);
-
-  if (status != noErr) {
-    if (error) {
-      *error = [NSError
-          errorWithDomain:@"audio-capture-manager"
-                     code:status
-                 userInfo:@{
-                   NSLocalizedDescriptionKey : @"Failed to get input device UID"
-                 }];
-    }
-    return NO;
-  }
-
-  scribe_log("AudioCaptureManager",
-             "Got input device UID: " +
-                 std::string([(__bridge NSString *)inputUID UTF8String]));
-
   status = AudioObjectGetPropertyData(outputDeviceID, &uidPropertyAddress, 0,
                                       NULL, &dataSize, &outputUID);
 
   if (status != noErr) {
-    CFRelease(inputUID);
     if (error) {
       *error = [NSError errorWithDomain:@"audio-capture-manager"
                                    code:status
@@ -599,7 +464,7 @@ static OSStatus HandleAudioDeviceIOProc(AudioDeviceID inDevice,
                  std::string([(__bridge NSString *)outputUID UTF8String]));
 
   // Get sample rates for both devices
-  Float64 inputSampleRate, outputSampleRate;
+  Float64 outputSampleRate;
   AudioObjectPropertyAddress sampleRateAddress = {
       .mSelector = kAudioDevicePropertyNominalSampleRate,
       .mScope = kAudioObjectPropertyScopeGlobal,
@@ -607,31 +472,10 @@ static OSStatus HandleAudioDeviceIOProc(AudioDeviceID inDevice,
 
   dataSize = sizeof(Float64);
 
-  status = AudioObjectGetPropertyData(inputDeviceID, &sampleRateAddress, 0,
-                                      NULL, &dataSize, &inputSampleRate);
-
-  if (status != noErr) {
-    CFRelease(inputUID);
-    CFRelease(outputUID);
-    if (error) {
-      *error = [NSError errorWithDomain:@"audio-capture-manager"
-                                   code:status
-                               userInfo:@{
-                                 NSLocalizedDescriptionKey :
-                                     @"Failed to get input device sample rate"
-                               }];
-    }
-    return NO;
-  }
-
-  scribe_log("AudioCaptureManager",
-             "Input device sample rate: " + std::to_string(inputSampleRate));
-
   status = AudioObjectGetPropertyData(outputDeviceID, &sampleRateAddress, 0,
                                       NULL, &dataSize, &outputSampleRate);
 
   if (status != noErr) {
-    CFRelease(inputUID);
     CFRelease(outputUID);
     if (error) {
       *error = [NSError errorWithDomain:@"audio-capture-manager"
@@ -647,17 +491,6 @@ static OSStatus HandleAudioDeviceIOProc(AudioDeviceID inDevice,
   scribe_log("AudioCaptureManager",
              "Output device sample rate: " + std::to_string(outputSampleRate));
 
-  // Choose master device based on lower sample rate
-  NSString *masterDeviceUID = inputSampleRate <= outputSampleRate
-                                  ? (__bridge NSString *)inputUID
-                                  : (__bridge NSString *)outputUID;
-  scribe_log("AudioCaptureManager",
-             "Selected master device UID: " +
-                 std::string([masterDeviceUID UTF8String]) +
-                 " (based on sample rate comparison: " +
-                 std::to_string(inputSampleRate) +
-                 " <= " + std::to_string(outputSampleRate) + ")");
-
   NSUUID *aggregateUID = [NSUUID UUID];
   scribe_log("AudioCaptureManager",
              "Created aggregate device UUID: " +
@@ -667,19 +500,11 @@ static OSStatus HandleAudioDeviceIOProc(AudioDeviceID inDevice,
     @(kAudioAggregateDeviceUIDKey) : [aggregateUID UUIDString],
     @(kAudioAggregateDeviceIsPrivateKey) : @(1),
     @(kAudioAggregateDeviceIsStackedKey) : @(0),
-    @(kAudioAggregateDeviceMasterSubDeviceKey) : masterDeviceUID,
+    @(kAudioAggregateDeviceMasterSubDeviceKey) : (__bridge NSString *)outputUID,
     @(kAudioAggregateDeviceSubDeviceListKey) : @[
       @{
-        @(kAudioSubDeviceUIDKey) : (__bridge NSString *)inputUID,
-        @(kAudioSubDeviceDriftCompensationKey) : @(0),
-        @(kAudioSubDeviceDriftCompensationQualityKey) :
-            @(kAudioSubDeviceDriftCompensationMaxQuality),
-      },
-      @{
         @(kAudioSubDeviceUIDKey) : (__bridge NSString *)outputUID,
-        @(kAudioSubDeviceDriftCompensationKey) : @(1),
-        @(kAudioSubDeviceDriftCompensationQualityKey) :
-            @(kAudioSubDeviceDriftCompensationMaxQuality),
+        @(kAudioSubDeviceDriftCompensationKey) : @(0),
       },
     ],
     @(kAudioAggregateDeviceTapListKey) : @[
@@ -695,7 +520,6 @@ static OSStatus HandleAudioDeviceIOProc(AudioDeviceID inDevice,
   status = AudioHardwareCreateAggregateDevice(
       (__bridge CFDictionaryRef)description, &aggregateDeviceID);
 
-  CFRelease(inputUID);
   CFRelease(outputUID);
 
   if (status != noErr) {
@@ -780,7 +604,6 @@ static OSStatus HandleAudioDeviceIOProc(AudioDeviceID inDevice,
                  "- Is interleaved: " +
                      std::string(isInterleaved ? "yes" : "no"));
     }
-    _sourceFormat = format;
   }
 
   _aggregateDeviceID = aggregateDeviceID;
