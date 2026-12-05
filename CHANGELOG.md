@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Output wav files containing silence from incorrect audio tap
+- Re-running audio capture prepending old audio data
 
 ## [0.0.15] - 2026-10-01
 

@@ -14,6 +14,7 @@
 // when `impl` is destroyed via `delete pimpl`.
 struct AudioManager::impl {
   AudioCaptureManager *captureManager;
+  bool capturing = false;
 };
 
 namespace {
@@ -81,8 +82,15 @@ bool AudioManager::startCapture() {
     const bool succeeded = [pimpl->captureManager startCapture:&error];
     if (!succeeded) {
       scribe_log("AudioManager", describe_error(error), OS_LOG_TYPE_ERROR);
+      return false;
     }
-    return succeeded;
+    // Captured data is delivered on the main thread, so nothing from
+    // this session has been appended yet.
+    if (!pimpl->capturing) {
+      _audioEngine->clear();
+      pimpl->capturing = true;
+    }
+    return true;
   }
 }
 
@@ -92,8 +100,10 @@ bool AudioManager::stopCapture() {
     const bool succeeded = [pimpl->captureManager stopCapture:&error];
     if (!succeeded) {
       scribe_log("AudioManager", describe_error(error), OS_LOG_TYPE_ERROR);
+      return false;
     }
-    return succeeded;
+    pimpl->capturing = false;
+    return true;
   }
 }
 

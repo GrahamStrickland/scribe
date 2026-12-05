@@ -80,5 +80,7 @@ bool audio_engine::export_audio_data_to_wav(const std::string &filename,
   return true;
 }
 
+void audio_engine::clear() { m_pcm_buffer.clear(); }
+
 std::size_t audio_engine::size_captured() const { return m_pcm_buffer.size(); }
 } // end namespace audio

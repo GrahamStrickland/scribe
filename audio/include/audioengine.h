@@ -42,6 +42,13 @@ public:
   bool export_audio_data_to_wav(const std::string &filename,
                                 std::string &error_msg);
   /**
+   * @brief Discard all captured audio data, keeping the configured format.
+   * @note Called when a new recording starts so it does not include the
+   * previous one.
+   */
+  void clear();
+
+  /**
    * @note Convenience function for testing.
    */
   std::size_t size_captured() const;
