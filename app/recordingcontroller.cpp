@@ -1,12 +1,15 @@
-#include "recordingcontroller.h"
-
 #include <QPointer>
 
 #include <string>
 
 #include "logutil.h"
+#include "recordingcontroller.h"
 
 RecordingController::RecordingController(QObject *parent) : QObject(parent) {}
+
+RecordingController::RecordingController(
+    std::unique_ptr<capture_backend> backend, QObject *parent)
+    : QObject(parent), m_audioManager(std::move(backend)) {}
 
 bool RecordingController::isRecording() const { return m_recording; }
 
@@ -23,12 +26,13 @@ void RecordingController::startRecording() {
     return;
   }
 
-  const AudioManager::PermissionStatus status = m_audioManager.getPermission();
-  if (status == AudioManager::Authorized) {
+  const permission_status status = m_audioManager.get_permission();
+  if (status == permission_status::authorized) {
     beginCapture();
     return;
   }
-  if (status == AudioManager::Denied || status == AudioManager::Restricted) {
+  if (status == permission_status::denied ||
+      status == permission_status::restricted) {
     emit permissionDenied();
     return;
   }
@@ -36,17 +40,17 @@ void RecordingController::startRecording() {
   // NotDetermined: returns immediately; the result arrives on the main thread.
   // The controller may be destroyed while the system prompt is showing.
   QPointer<RecordingController> self(this);
-  m_audioManager.requestPermission(
-      [self](AudioManager::PermissionStatus result) {
-        if (!self) {
-          return;
-        }
-        if (result == AudioManager::Authorized) {
-          self->beginCapture();
-        } else {
-          emit self->permissionDenied();
-        }
-      });
+  m_audioManager.request_permission([self](permission_status result) {
+    if (!self) {
+      return;
+    }
+
+    if (result == permission_status::authorized) {
+      self->beginCapture();
+    } else {
+      emit self->permissionDenied();
+    }
+  });
 }
 
 void RecordingController::stopRecording() {
@@ -54,7 +58,7 @@ void RecordingController::stopRecording() {
     return;
   }
 
-  if (!m_audioManager.stopCapture()) {
+  if (!m_audioManager.stop_capture()) {
     emit errorOccurred(tr("Failed to stop recording."));
     return;
   }
@@ -73,15 +77,16 @@ bool RecordingController::saveRecording(const QUrl &fileUrl) {
 
   std::string errorMessage;
   const std::string path = fileUrl.toLocalFile().toStdString();
-  if (!m_audioManager.writeCapturedAudio(path, errorMessage)) {
+  if (!m_audioManager.write_captured_audio(path, errorMessage)) {
     emit errorOccurred(QString::fromStdString(errorMessage));
     return false;
   }
+
   return true;
 }
 
 void RecordingController::beginCapture() {
-  if (!m_audioManager.startCapture()) {
+  if (!m_audioManager.start_capture()) {
     emit errorOccurred(tr("Failed to start recording."));
     return;
   }

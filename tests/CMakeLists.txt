@@ -33,11 +33,14 @@ target_link_libraries(playback_test Catch2::Catch2WithMain playback)
 catch_discover_tests(playback_test)
 
 # App (QML UI) tests
+# support/ holds the fake capture backend and WAV helpers shared by these tests.
 add_executable(audio_manager_test app/audio_manager_test.cpp)
+target_include_directories(audio_manager_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/support)
 target_link_libraries(audio_manager_test Catch2::Catch2WithMain scribe_lib)
 catch_discover_tests(audio_manager_test)
 
 add_executable(recording_controller_test app/recording_controller_test.cpp)
+target_include_directories(recording_controller_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/support)
 target_link_libraries(recording_controller_test Catch2::Catch2WithMain scribe_lib)
 catch_discover_tests(recording_controller_test)
 

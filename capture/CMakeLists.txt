@@ -1,4 +1,7 @@
-add_library(capture STATIC ${CMAKE_CURRENT_SOURCE_DIR}/audiocapturemanager.mm)
+add_library(capture STATIC 
+    ${CMAKE_CURRENT_SOURCE_DIR}/audiocapturemanager.mm 
+    ${CMAKE_CURRENT_SOURCE_DIR}/coreaudiocapturebackend.mm
+)
 
 target_compile_features(capture PUBLIC cxx_std_23)
 

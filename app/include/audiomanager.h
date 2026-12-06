@@ -1,19 +1,22 @@
+/**
+ * @file audiomanager.h
+ * @brief UI-facing wrapper around the platform audio backend.
+ */
 #ifndef AUDIOMANAGER_H
 #define AUDIOMANAGER_H
 
 #include <functional>
+#include <memory>
+
+#include "capturebackend.h"
+#include "permissionstatus.h"
 
 namespace audio {
 class audio_engine;
 } // namespace audio
 
 /**
- * @file audiomanager.h
- * @brief UI-facing wrapper around the platform audio backend.
- */
-
-/**
- * @class AudioManager
+ * @class audio_manager
  * @brief Thin C++ wrapper around the Objective-C capture backend.
  *
  * Exposes a pure C++ interface so it can be consumed both from plain C++
@@ -22,60 +25,57 @@ class audio_engine;
  * it forwards to capture's `AudioCaptureManager`; it is the aggregation point
  * for the capture, audio, and playback modules as those are migrated in.
  */
-class AudioManager {
+class audio_manager {
 public:
   /**
-   * @enum PermissionStatus
-   * @brief System audio-capture permission states.
-   *
-   * The enumerators mirror the ordering of the platform permission enum so a
-   * status can be mapped across the wrapper boundary by value.
+   * @brief Construct a new audio_manager, initializing the capture backend.
    */
-  enum PermissionStatus { Authorized, Denied, NotDetermined, Restricted };
+  audio_manager();
 
   /**
-   * @brief Construct a new AudioManager, initializing the capture backend.
+   * @brief Construct a new audio_manager, passing in a pre-existing capture
+   * backend.
    */
-  AudioManager();
+  audio_manager(std::unique_ptr<capture_backend> backend);
 
   /**
-   * @brief Destroy the AudioManager and release the capture backend.
+   * @brief Destroy the audio_manager and release the capture backend.
    */
-  ~AudioManager();
+  ~audio_manager();
 
   // The wrapper owns a single backend instance; copying would double-own it.
-  AudioManager(const AudioManager &) = delete;
-  AudioManager &operator=(const AudioManager &) = delete;
+  audio_manager(const audio_manager &) = delete;
+  audio_manager &operator=(const audio_manager &) = delete;
 
   /**
    * @brief Retrieve the current audio-capture permission state.
-   * @return The current `PermissionStatus`.
+   * @return The current `permission_status`.
    */
-  PermissionStatus getPermission();
+  permission_status get_permission();
 
   /**
    * @brief Request audio-capture permission asynchronously.
-   * @param callback Invoked with the resulting `PermissionStatus` once the
+   * @param callback Invoked with the resulting `permission_status` once the
    * request resolves.
    *
    * The callback is always delivered on the main thread, so callers may update
    * UI directly from it.
    */
-  void requestPermission(std::function<void(PermissionStatus)> callback);
+  void request_permission(std::function<void(permission_status)> callback);
 
   /**
    * @brief Start capturing system audio.
    * @return `true` if capture started (or was already running), `false`
    * otherwise. Failures are logged.
    */
-  bool startCapture();
+  bool start_capture();
 
   /**
    * @brief Stop the current capture session.
    * @return `true` if capture stopped (or was already stopped), `false`
    * otherwise. Failures are logged.
    */
-  bool stopCapture();
+  bool stop_capture();
 
   /**
    * @brief Write the captured audio to a file with name `filename`.
@@ -84,12 +84,14 @@ public:
    * @return `true` if writing to file succeeded, `false`
    * otherwise. Failures are logged.
    */
-  bool writeCapturedAudio(std::string filename, std::string &uiError);
+  bool write_captured_audio(std::string filename, std::string &uiError);
 
 private:
-  struct impl;
-  impl *pimpl;
-  audio::audio_engine *_audioEngine;
+  std::unique_ptr<capture_backend> m_backend;
+  audio::audio_engine *m_audio_engine;
+  bool m_capturing = false;
+
+  void connect_backend();
 };
 
 #endif // AUDIOMANAGER_H

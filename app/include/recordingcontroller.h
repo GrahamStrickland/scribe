@@ -10,16 +10,16 @@
 
 /**
  * @file recordingcontroller.h
- * @brief QML-facing recording state machine built on `AudioManager`.
+ * @brief QML-facing recording state machine built on `audio_manager`.
  */
 
 /**
  * @class RecordingController
  * @brief Exposes system-audio recording to QML.
  *
- * Owns an `AudioManager` and drives the record -> stop -> save flow: checking
+ * Owns an `audio_manager` and drives the record -> stop -> save flow: checking
  * and requesting capture permission, starting and stopping capture, and
- * writing the captured audio to a file the user chooses. `AudioManager` stays
+ * writing the captured audio to a file the user chooses. `audio_manager` stays
  * free of Qt so it can be tested on its own; this class only adapts it to
  * signals and properties.
  */
@@ -31,6 +31,7 @@ class RecordingController : public QObject {
 
 public:
   explicit RecordingController(QObject *parent = nullptr);
+  RecordingController(std::unique_ptr<capture_backend> backend, QObject *parent = nullptr);
 
   /**
    * @brief Whether system audio is currently being captured.
@@ -74,7 +75,7 @@ signals:
 private:
   void beginCapture();
 
-  AudioManager m_audioManager;
+  audio_manager m_audioManager;
   bool m_recording = false;
 };
 

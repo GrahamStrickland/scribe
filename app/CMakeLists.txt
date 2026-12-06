@@ -3,7 +3,7 @@ include(GNUInstallDirs)
 # UI-facing wrapper around the capture library plus the ScribeUI QML module.
 # Built separately so the test suite can link it without the executable.
 add_library(scribe_lib STATIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/audiomanager.mm
+    ${CMAKE_CURRENT_SOURCE_DIR}/audiomanager.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/recordingcontroller.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/include/audiomanager.h
     ${CMAKE_CURRENT_SOURCE_DIR}/include/recordingcontroller.h
