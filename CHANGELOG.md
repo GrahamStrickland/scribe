@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.0.16] - 2026-12-05
 
+### Added
+
+- Rewind to start/fast-forward to end controls
+- Stop media control
+- Shortcuts for all controls
+
+### Changed
+
+- New SVGs for controls
+
+## [0.0.16] - 2026-12-05
+
 ### Removed
 
 - Mono sampling

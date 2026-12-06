@@ -27,13 +27,15 @@ qt_add_qml_module(scribe_lib
         controls/PlaybackControl.qml
         controls/PlaybackSeekControl.qml
     RESOURCES
-        images/angle-double-small-left.svg
-        images/angle-double-small-right.svg
+        images/backward-solid-full.svg
+        images/backward-step-solid-full.svg
         images/dot-circle.svg
         images/folder-open.svg
-        images/pause-circle.svg
-        images/play-circle.svg
-        images/stop-circle.svg
+        images/forward-solid-full.svg
+        images/forward-step-solid-full.svg
+        images/circle-pause-solid-full.svg
+        images/circle-play-solid-full.svg
+        images/circle-stop-solid-full.svg
         images/volume-slash.svg
         images/volume.svg
 )

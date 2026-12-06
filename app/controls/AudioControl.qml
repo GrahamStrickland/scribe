@@ -8,9 +8,21 @@ Item {
 
     property alias muted: muteButton.checked
     readonly property real volume: slider.value
+    property real lastVolume: 0.0
 
     implicitHeight: 40
     implicitWidth: layout.implicitWidth
+
+    function toggleMute() {
+        if (muted) {
+            slider.value = lastVolume;
+            muteButton.checked = false;
+        } else {
+            lastVolume = volume;
+            slider.value = 0.0;
+            muteButton.checked = true;
+        }
+    }
 
     RowLayout {
         id: layout
