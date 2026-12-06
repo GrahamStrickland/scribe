@@ -7,7 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.0.16] - 2026-12-05
+## [0.0.18] - 2026-12-05
+
+### Added
+
+- `capture_backend` interface with concrete `core_audio_capture_backend` 
+  implementation to bridge Objective-C/C++ layer 
+- Tests for new interface without hardware
+
+## [0.0.17] - 2026-12-05
 
 ### Added
 
