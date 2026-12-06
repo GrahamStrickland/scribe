@@ -43,9 +43,9 @@ inline wav_contents read_wav(const std::filesystem::path &path) {
     return contents;
   }
   contents.samples.resize(contents.header.sub_chunk2_size / sizeof(float));
-  in.read(reinterpret_cast<char *>(contents.samples.data()),
-          static_cast<std::streamsize>(contents.samples.size() *
-                                       sizeof(float)));
+  in.read(
+      reinterpret_cast<char *>(contents.samples.data()),
+      static_cast<std::streamsize>(contents.samples.size() * sizeof(float)));
   contents.ok = static_cast<bool>(in);
   return contents;
 }

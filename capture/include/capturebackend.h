@@ -68,7 +68,8 @@ public:
    * @brief Called when audio data is captured.
    * @param callback Interleaved float samples.
    */
-  virtual void on_audio(std::function<void(std::span<const float>)> callback) = 0;
+  virtual void
+  on_audio(std::function<void(std::span<const float>)> callback) = 0;
   /**
    * @brief Called when audio data capture is ended by the system.
    */

@@ -31,7 +31,8 @@ class RecordingController : public QObject {
 
 public:
   explicit RecordingController(QObject *parent = nullptr);
-  RecordingController(std::unique_ptr<capture_backend> backend, QObject *parent = nullptr);
+  RecordingController(std::unique_ptr<capture_backend> backend,
+                      QObject *parent = nullptr);
 
   /**
    * @brief Whether system audio is currently being captured.

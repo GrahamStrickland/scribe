@@ -39,10 +39,9 @@ bool is_valid_permission_status(permission_status status) {
 // ---------------------------------------------------------------------------
 
 TEST_CASE("get_permission reports the backend's status", "[audio_manager]") {
-  const permission_status status =
-      GENERATE(permission_status::authorized, permission_status::denied,
-               permission_status::not_determined,
-               permission_status::restricted);
+  const permission_status status = GENERATE(
+      permission_status::authorized, permission_status::denied,
+      permission_status::not_determined, permission_status::restricted);
   fake_fixture f;
   f.backend->permission = status;
 
