@@ -12,4 +12,4 @@ CMake 4.3.2 and Qt 6.12.1 (configure with `-DCMAKE_PREFIX_PATH=<path to Qt>/6.12
 No attempt is currently being made for backwards compatibility.
 
 Guidance on using `CATapDescription` for Core Audio capture provided by 
-[Yingzhong Xu](https://dev.to/yingzhong_xu_20d6f4c5d4ce/from-core-audio-to-llms-native-macos-audio-capture-for-ai-powered-tools-dkg). 
+[Yingzhong Xu](https://dev.to/yingzhong_xu_20d6f4c5d4ce/from-core-audio-to-llms-native-macos-audio-capture-for-ai-powered-tools-dkg) and lock-free ring buffer code from [Building a Lock-Free Ring Buffer: From C++ Atomnics to CPU Cache Coherency](https://vasusharma7.medium.com/building-a-lock-free-ring-buffer-from-c-atomics-to-cpu-cache-coherency-6b72f8df17cd) by Vasu Sharma.
