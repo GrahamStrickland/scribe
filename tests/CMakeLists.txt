@@ -52,7 +52,6 @@ catch_discover_tests(recording_controller_test)
 add_executable(qml_load_test app/qmlloadtest.cpp)
 target_link_libraries(qml_load_test
     Catch2::Catch2WithMain
-    scribe_lib
     scribe_libplugin
     Qt6::Gui
     Qt6::Quick
