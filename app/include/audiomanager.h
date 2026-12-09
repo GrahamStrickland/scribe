@@ -7,6 +7,7 @@
 
 #include <functional>
 #include <memory>
+#include <string>
 
 #include "capturebackend.h"
 #include "permissionstatus.h"
