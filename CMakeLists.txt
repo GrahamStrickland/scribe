@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.24)
 project(Scribe 
-    VERSION 0.0.19
+    VERSION 0.0.20
     DESCRIPTION "Audio loopback and replay application for transcription"
     HOMEPAGE_URL "https://github.com/GrahamStrickland/scribe"
     LANGUAGES CXX OBJCXX
@@ -20,6 +20,23 @@ if(SCRIBE_ENABLE_ASAN)
     message(STATUS "AddressSanitizer instrumentation enabled")
     add_compile_options(-fsanitize=address -fno-omit-frame-pointer -g)
     add_link_options(-fsanitize=address)
+endif()
+
+option(SCRIBE_ENABLE_TSAN "Build with ThreadSanitizer instrumentation" OFF)
+
+if(SCRIBE_ENABLE_TSAN)
+    if(SCRIBE_ENABLE_ASAN)
+        message(FATAL_ERROR
+            "SCRIBE_ENABLE_TSAN and SCRIBE_ENABLE_ASAN cannot be used together.")
+    endif()
+    if(NOT CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
+        message(FATAL_ERROR
+            "SCRIBE_ENABLE_TSAN requires Clang or GCC, but the compiler is "
+            "${CMAKE_CXX_COMPILER_ID}.")
+    endif()
+    message(STATUS "ThreadSanitizer instrumentation enabled")
+    add_compile_options(-fsanitize=thread -fno-omit-frame-pointer -g)
+    add_link_options(-fsanitize=thread)
 endif()
 
 include(CTest)

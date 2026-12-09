@@ -49,6 +49,8 @@ public:
     return true;
   }
 
+  bool finished_reading() { return m_write_idx.load() == m_read_idx.load(); }
+
 private:
   // alignas(64) prevents "False Sharing" in CPU caches
   alignas(64) std::atomic<std::size_t> m_write_idx{0};

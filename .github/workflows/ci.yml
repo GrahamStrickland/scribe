@@ -86,3 +86,42 @@ jobs:
       env:
         ASAN_OPTIONS: detect_leaks=0:abort_on_error=1
       run: ctest --output-on-failure
+
+  thread-sanitizer:
+    name: ThreadSanitizer
+    runs-on: macos-latest
+
+    steps:
+    - uses: actions/checkout@v6
+
+    - name: Install Qt
+      uses: jurplel/install-qt-action@v4
+      with:
+        version: ${{env.QT_VERSION}}
+        host: mac
+        target: desktop
+        arch: clang_64
+        modules: qtmultimedia
+        cache: true
+
+    - name: Configure CMake
+      run: >
+        cmake -B ${{github.workspace}}/build-tsan
+        -DCMAKE_BUILD_TYPE=Debug
+        -DSCRIBE_ENABLE_TSAN=ON
+        -DCMAKE_PREFIX_PATH=$QT_ROOT_DIR
+
+    # Only the lock-free code is checked: Qt itself isn't built with TSan, so
+    # tests that go through Qt's threads would report false positives.
+    - name: Build
+      run: cmake --build ${{github.workspace}}/build-tsan --target spsc_ring_buffer_test
+
+    # Races are timing-dependent, so run the test several times.
+    - name: Test
+      working-directory: ${{github.workspace}}/build-tsan
+      env:
+        TSAN_OPTIONS: halt_on_error=1
+      run: |
+        for i in $(seq 1 10); do
+          ./tests/spsc_ring_buffer_test
+        done

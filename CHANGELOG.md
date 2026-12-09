@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.20] - 2026-12-09
+
+### Added
+
+- Tests for `spsc_ring_buffer`
+- `ThreadSanitizer` option and GitHub workflow
+
 ## [0.0.19] - 2026-12-07
 
 ### Added

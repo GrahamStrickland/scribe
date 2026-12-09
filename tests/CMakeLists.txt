@@ -24,9 +24,9 @@ add_executable(audio_test audio/audiotest.cpp)
 target_link_libraries(audio_test Catch2::Catch2WithMain audio)
 catch_discover_tests(audio_test)
 
-add_executable(ring_buffer_test audio/ringbuffertest.cpp)
-target_link_libraries(ring_buffer_test Catch2::Catch2WithMain audio)
-catch_discover_tests(ring_buffer_test)
+add_executable(spsc_ring_buffer_test audio/spscringbuffertest.cpp)
+target_link_libraries(spsc_ring_buffer_test Catch2::Catch2WithMain audio)
+catch_discover_tests(spsc_ring_buffer_test)
 
 add_executable(audio_capture_manager_test capture/audiocapturemanagertest.mm)
 target_link_libraries(audio_capture_manager_test Catch2::Catch2WithMain capture)
