@@ -1,5 +1,5 @@
 /**
- * @file fake_capture_backend.h
+ * @file fakecapturebackend.h
  * @brief Scriptable `capture_backend` for tests that must run without audio
  * hardware or capture permission.
  */

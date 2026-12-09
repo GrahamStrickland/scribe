@@ -7,9 +7,9 @@
 #include <catch2/generators/catch_generators.hpp>
 
 #include "audiomanager.h"
-#include "fake_capture_backend.h"
+#include "fakecapturebackend.h"
 #include "permissionstatus.h"
-#include "wav_test_util.h"
+#include "wavtestutil.h"
 
 namespace {
 // An audio_manager wired to a fake backend, plus the state that scripts and

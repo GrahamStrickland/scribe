@@ -1,5 +1,5 @@
 /**
- * @file wav_test_util.h
+ * @file wavtestutil.h
  * @brief Helpers for tests that write a WAV file and inspect the result.
  */
 #ifndef WAV_TEST_UTIL_H

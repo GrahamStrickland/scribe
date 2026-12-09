@@ -16,7 +16,7 @@ add_executable(logutil_test utils/logutiltest.mm)
 target_link_libraries(logutil_test Catch2::Catch2WithMain utils)
 catch_discover_tests(logutil_test)
 
-add_executable(time_format_test utils/time_format_test.cpp)
+add_executable(time_format_test utils/timeformattest.cpp)
 target_link_libraries(time_format_test Catch2::Catch2WithMain utils)
 catch_discover_tests(time_format_test)
 
@@ -38,18 +38,18 @@ catch_discover_tests(playback_test)
 
 # App (QML UI) tests
 # support/ holds the fake capture backend and WAV helpers shared by these tests.
-add_executable(audio_manager_test app/audio_manager_test.cpp)
+add_executable(audio_manager_test app/audiomanagertest.cpp)
 target_include_directories(audio_manager_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/support)
 target_link_libraries(audio_manager_test Catch2::Catch2WithMain scribe_lib)
 catch_discover_tests(audio_manager_test)
 
-add_executable(recording_controller_test app/recording_controller_test.cpp)
+add_executable(recording_controller_test app/recordingcontrollertest.cpp)
 target_include_directories(recording_controller_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/support)
 target_link_libraries(recording_controller_test Catch2::Catch2WithMain scribe_lib)
 catch_discover_tests(recording_controller_test)
 
 # Loads the full ScribeUI module offscreen to catch QML errors at test time.
-add_executable(qml_load_test app/qml_load_test.cpp)
+add_executable(qml_load_test app/qmlloadtest.cpp)
 target_link_libraries(qml_load_test
     Catch2::Catch2WithMain
     scribe_lib
