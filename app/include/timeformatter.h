@@ -5,7 +5,7 @@
 #include <QString>
 #include <QtQmlIntegration>
 
-#include "time_format.h"
+#include "timeformat.h"
 
 /**
  * @class TimeFormatter
