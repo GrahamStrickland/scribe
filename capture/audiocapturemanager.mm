@@ -1,4 +1,5 @@
 #import "audiocapturemanager.h"
+#import "capturecontext.h"
 #import "logutil.h"
 #import <AudioToolbox/AudioToolbox.h>
 #import <CoreAudio/CoreAudio.h>

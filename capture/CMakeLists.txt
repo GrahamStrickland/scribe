@@ -15,4 +15,5 @@ target_link_libraries(capture PUBLIC
     ${FOUNDATION_LIBRARY}
     ${CORE_FOUNDATION_LIBRARY}
     utils
+    audio
 )
