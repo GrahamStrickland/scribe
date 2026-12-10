@@ -7,28 +7,28 @@
 #include "spscringbuffer.h"
 
 // Single-threaded tests
-TEST_CASE("pop() on an empty buffer fails and leaves the output alone",
+TEST_CASE("read() on an empty buffer fails and leaves the output alone",
           "[spsc_ring_buffer]") {
   spsc_ring_buffer<int, 8> ring;
   int val = -1;
 
-  REQUIRE_FALSE(ring.pop(val));
+  REQUIRE_FALSE(ring.read(val));
   REQUIRE(val == -1);
   REQUIRE(ring.finished_reading());
 }
 
-TEST_CASE("Capacity is exactly Size, and push fails when full",
+TEST_CASE("Capacity is exactly Size, and write() fails when full",
           "[spsc_ring_buffer]") {
   spsc_ring_buffer<int, 8> ring;
 
   for (int i = 0; i < 8; ++i)
-    REQUIRE(ring.push(i));
+    REQUIRE(ring.write(i));
 
-  REQUIRE_FALSE(ring.push(99)); // full
+  REQUIRE_FALSE(ring.write(99)); // full
   int val;
-  REQUIRE(ring.pop(val));
+  REQUIRE(ring.read(val));
   REQUIRE(val == 0);
-  REQUIRE(ring.push(8)); // one slot freed, so push works again
+  REQUIRE(ring.write(8)); // one slot freed, so write() works again
 }
 
 TEST_CASE("Items come out in the order they went in", "[spsc_ring_buffer]") {
@@ -36,23 +36,23 @@ TEST_CASE("Items come out in the order they went in", "[spsc_ring_buffer]") {
   int val = -1;
 
   for (int i = 0; i < 5; ++i)
-    ring.push(i);
+    ring.write(i);
 
   for (int i = 0; i < 5; ++i) {
-    REQUIRE(ring.pop(val));
+    REQUIRE(ring.read(val));
     REQUIRE(val == i);
   }
-  REQUIRE_FALSE(ring.pop(val));
+  REQUIRE_FALSE(ring.read(val));
 }
 
-TEST_CASE("Push and pop past the end of the buffer wrap around correctly",
+TEST_CASE("Write and read past the end of the buffer wrap around correctly",
           "[spsc_ring_buffer]") {
   spsc_ring_buffer<int, 8> ring;
   int val = -1;
 
   for (int i = 0; i < 8 * 10; ++i) {
-    REQUIRE(ring.push(i));
-    REQUIRE(ring.pop(val));
+    REQUIRE(ring.write(i));
+    REQUIRE(ring.read(val));
     REQUIRE(val == i);
   }
 }
@@ -63,9 +63,9 @@ TEST_CASE("finished_reading() changes state correctly", "[spsc_ring_buffer]") {
 
   REQUIRE(ring.finished_reading());
   for (int i = 0; i < 8 * 10; ++i) {
-    REQUIRE(ring.push(i));
+    REQUIRE(ring.write(i));
     REQUIRE(!ring.finished_reading());
-    REQUIRE(ring.pop(val));
+    REQUIRE(ring.read(val));
     REQUIRE(ring.finished_reading());
   }
 }
@@ -86,7 +86,7 @@ TEST_CASE("SPSC ring buffer write then read returns the same samples",
 
   auto producer = [&]() {
     for (std::size_t i = 0; i < num_samples;) {
-      if (ring.push(samples[i])) {
+      if (ring.write(samples[i])) {
         ++i;
       } else {
         std::this_thread::yield(); // ring full, spin
@@ -98,10 +98,10 @@ TEST_CASE("SPSC ring buffer write then read returns the same samples",
   auto consumer = [&]() {
     float val;
     while (true) {
-      if (ring.pop(val)) {
+      if (ring.read(val)) {
         samples_read.push_back(val);
       } else if (done.load(std::memory_order_acquire)) {
-        while (ring.pop(val)) {
+        while (ring.read(val)) {
           samples_read.push_back(val);
         }
         break;
@@ -138,7 +138,7 @@ TEST_CASE("Every message arrives exactly once and in order across threads",
 
   auto producer = [&]() {
     for (uint64_t i = 0; i < num_messages;) {
-      if (ring.push(i)) {
+      if (ring.write(i)) {
         ++i;
       } else {
         std::this_thread::yield(); // ring full, spin
@@ -159,11 +159,11 @@ TEST_CASE("Every message arrives exactly once and in order across threads",
   auto consumer = [&]() {
     uint64_t val;
     while (true) {
-      if (ring.pop(val)) {
+      if (ring.read(val)) {
         check(val);
       } else if (done.load(std::memory_order_acquire)) {
         // The producer has finished, so anything left is the tail.
-        while (ring.pop(val))
+        while (ring.read(val))
           check(val);
         break;
       } else {

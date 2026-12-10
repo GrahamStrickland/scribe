@@ -14,7 +14,7 @@ template <typename T, std::size_t Size> class spsc_ring_buffer {
 public:
   spsc_ring_buffer() : m_buffer(Size) {}
 
-  bool push(const T &item) {
+  bool write(const T &item) {
     // memory_order_relaxed is fast because we just want the current value
     const std::size_t current_write =
         m_write_idx.load(std::memory_order_relaxed);
@@ -35,7 +35,7 @@ public:
     return true;
   }
 
-  bool pop(T &item) {
+  bool read(T &item) {
     const std::size_t current_read = m_read_idx.load(std::memory_order_relaxed);
 
     // Check if empty
