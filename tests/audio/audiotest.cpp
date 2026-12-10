@@ -97,7 +97,8 @@ TEST_CASE("AudioEngine writes audio data to file correctly", "[audio]") {
   REQUIRE(content.length() > 0);
 }
 
-TEST_CASE("AudioEngine fails to write audio data to read-only file", "[audio]") {
+TEST_CASE("AudioEngine fails to write audio data to read-only file",
+          "[audio]") {
   temp_file_guard temp("testfile2.wav");
   auto audio_engine = audio::audio_engine(1.0);
   std::string error_msg;
