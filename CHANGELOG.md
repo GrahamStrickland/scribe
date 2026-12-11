@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.21] - 2026-12-11
+
+### Added
+
+- `capture_context` struct to track `spsc_ring_buffer` access
+
+### Changed
+
+- Re-wrote I/O proc in `AudioCaptureManager` to use `spsc_ring_buffer`
+
 ## [0.0.20] - 2026-12-09
 
 ### Added

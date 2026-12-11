@@ -44,12 +44,6 @@ typedef void (*TCCRequestFuncType)(CFStringRef service, CFDictionaryRef options,
   AudioStreamBasicDescription _sourceFormat;
   AudioObjectPropertyListenerBlock _deviceChangeListener;
 
-  // State
-  BOOL _isCapturing;
-
-  // Queue for audio operations
-  dispatch_queue_t _audioQueue;
-
   // Callback for target audio format configuration
   void (^_audioFormatCallback)(Float64, UInt32);
 

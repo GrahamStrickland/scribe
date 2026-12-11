@@ -114,7 +114,7 @@ jobs:
     # Only the lock-free code is checked: Qt itself isn't built with TSan, so
     # tests that go through Qt's threads would report false positives.
     - name: Build
-      run: cmake --build ${{github.workspace}}/build-tsan --target spsc_ring_buffer_test
+      run: cmake --build ${{github.workspace}}/build-tsan --target spsc_ring_buffer_test capture_context_test
 
     # Races are timing-dependent, so run the test several times.
     - name: Test
@@ -124,4 +124,5 @@ jobs:
       run: |
         for i in $(seq 1 10); do
           ./tests/spsc_ring_buffer_test
+          ./tests/capture_context_test
         done

@@ -7,19 +7,31 @@
 #include <CoreAudio/AudioHardwareTapping.h>
 #include <CoreAudio/CATapDescription.h>
 
+#include <memory>
+#include <vector>
+
 // Constants for audio format
 static const UInt32 kPreferredBufferSize =
     4096; // Added preferred buffer size (samples)
+static const UInt32 kBaseDrainBufferSize = 8192;
 
 // Constants for device monitoring
 static const UInt32 kDeviceChangeScope = kAudioObjectPropertyScopeGlobal;
 static const UInt32 kDeviceChangeElement = kAudioObjectPropertyElementMain;
+static const UInt64 kDrainTimerInterval = 50 * NSEC_PER_MSEC;
+static const UInt64 kDrainTimerLeeway = 10 * NSEC_PER_MSEC;
 
 @interface AudioCaptureManager () {
 }
 @end
 
-@implementation AudioCaptureManager
+@implementation AudioCaptureManager {
+  std::unique_ptr<capture_context> _ctx;
+  dispatch_queue_t _audioQueue;
+  dispatch_queue_t _drainQueue; // Serial queue read by timer only
+  dispatch_source_t _drainTimer;
+  std::vector<float> _drainBuffer;
+}
 
 #pragma mark - Singleton
 
@@ -40,11 +52,18 @@ static AudioCaptureManager *sharedInstance = nil;
     [self initializeTCCFramework];
 
     // Initialize audio properties
-    _isCapturing = NO;
     _audioQueue = dispatch_queue_create("audio-capture-manager-queue",
                                         DISPATCH_QUEUE_SERIAL);
+    _drainQueue = dispatch_queue_create("audio-capture-drain-queue",
+                                        DISPATCH_QUEUE_SERIAL);
+    // _drainTimer is created by startDrainTimer and released by
+    // stopDrainTimer, so it exists only while capturing.
+    _drainTimer = NULL;
+
     _aggregateDeviceID = kAudioDeviceUnknown;
     _deviceProcID = NULL;
+    _ctx = std::make_unique<capture_context>();
+    _ctx->ring = std::make_unique<capture_context::ring_type>();
 
     if ([self checkTCCPermission:@"kTCCServiceAudioCapture"] == 0) {
       NSError *error = nil;
@@ -77,6 +96,8 @@ static AudioCaptureManager *sharedInstance = nil;
   [_audioDataCallback release];
   _audioDataCallback = nil;
 
+  dispatch_release(_drainQueue);
+
   if (_tccHandle) {
     scribe_log("AudioCaptureManager", "Closing TCC framework handle");
     dlclose(_tccHandle);
@@ -87,7 +108,7 @@ static AudioCaptureManager *sharedInstance = nil;
 #pragma mark - Audio Control Methods
 
 - (BOOL)startCapture:(NSError **)error {
-  if (_isCapturing) {
+  if (_ctx->capturing.load(std::memory_order_acquire)) {
     return YES;
   }
 
@@ -123,12 +144,19 @@ static AudioCaptureManager *sharedInstance = nil;
   scribe_log("AudioCaptureManager",
              "Tap object ID: " + std::to_string(_tapObjectID));
 
+  _ctx->channels = _sourceFormat.mChannelsPerFrame;
+  _ctx->interleaved =
+      !(_sourceFormat.mFormatFlags & kAudioFormatFlagIsNonInterleaved);
+  _ctx->capturing.store(true, std::memory_order_release);
+  _ctx->overruns.store(0, std::memory_order_release);
+  _ctx->malformed.store(0, std::memory_order_release);
+
   // Set up IO proc for the aggregate device instead of tap
-  OSStatus status =
-      AudioDeviceCreateIOProcID(_aggregateDeviceID, HandleAudioDeviceIOProc,
-                                (__bridge void *)self, &_deviceProcID);
+  OSStatus status = AudioDeviceCreateIOProcID(
+      _aggregateDeviceID, HandleAudioDeviceIOProc, _ctx.get(), &_deviceProcID);
 
   if (status != noErr) {
+    _ctx->capturing.store(false, std::memory_order_release);
     if (error) {
       NSString *errorDescription = [NSString
           stringWithFormat:
@@ -145,12 +173,14 @@ static AudioCaptureManager *sharedInstance = nil;
                                  @"ErrorLocation" : @"AudioDeviceCreateIOProcID"
                                }];
     }
+
     return NO;
   }
 
   // Start the IO proc on the aggregate device
   status = AudioDeviceStart(_aggregateDeviceID, _deviceProcID);
   if (status != noErr) {
+    _ctx->capturing.store(false, std::memory_order_release);
     AudioDeviceDestroyIOProcID(_aggregateDeviceID, _deviceProcID);
     _deviceProcID = NULL;
     if (error) {
@@ -164,8 +194,9 @@ static AudioCaptureManager *sharedInstance = nil;
     return NO;
   }
 
-  // Queued on the main thread ahead of any audio data, which is only delivered
-  // once _isCapturing is set. The callback is captured instead of self so a
+  // Queued on the main thread ahead of any audio data: the drain timer, which
+  // delivers audio to the main queue, only starts below, so every data block
+  // lands behind this one. The callback is captured instead of self so a
   // pending block never keeps self alive.
   void (^formatCallback)(Float64, UInt32) = _audioFormatCallback;
   if (formatCallback) {
@@ -177,19 +208,22 @@ static AudioCaptureManager *sharedInstance = nil;
     });
   }
 
-  _isCapturing = YES;
   scribe_log("AudioCaptureManager", "Audio capture started successfully");
+
+  [self startDrainTimer];
+
   return YES;
 }
 
 - (BOOL)stopCapture:(NSError **)error {
-  if (!_isCapturing) {
+  if (!_ctx->capturing.load(std::memory_order_acquire)) {
     return YES;
   }
 
   scribe_log("AudioCaptureManager", "Stopping audio capture");
 
-  // Stop and destroy the IO proc on the aggregate device
+  // Stop the device first. If this fails, capture is still running, so the
+  // drain timer must keep running too.
   if (_deviceProcID != NULL) {
     OSStatus status = AudioDeviceStop(_aggregateDeviceID, _deviceProcID);
     if (status != noErr) {
@@ -203,8 +237,17 @@ static AudioCaptureManager *sharedInstance = nil;
       }
       return NO;
     }
+  }
 
-    status = AudioDeviceDestroyIOProcID(_aggregateDeviceID, _deviceProcID);
+  // AudioDeviceStop has returned, so the I/O proc will not write again. Only
+  // now can the final drain empty the ring: draining earlier would leave the
+  // last callback in it, to be delivered at the start of the next recording.
+  _ctx->capturing.store(false, std::memory_order_release);
+  [self stopDrainTimer];
+
+  if (_deviceProcID != NULL) {
+    OSStatus status =
+        AudioDeviceDestroyIOProcID(_aggregateDeviceID, _deviceProcID);
     if (status != noErr) {
       if (error) {
         *error = [NSError
@@ -216,12 +259,11 @@ static AudioCaptureManager *sharedInstance = nil;
       }
       return NO;
     }
-
     _deviceProcID = NULL;
   }
 
-  _isCapturing = NO;
   scribe_log("AudioCaptureManager", "Audio capture stopped successfully");
+
   return YES;
 }
 
@@ -240,92 +282,68 @@ static AudioCaptureManager *sharedInstance = nil;
   [previousCallback release];
 }
 
-static OSStatus HandleAudioDeviceIOProc(AudioDeviceID inDevice,
-                                        const AudioTimeStamp *inNow,
-                                        const AudioBufferList *inInputData,
-                                        const AudioTimeStamp *inInputTime,
-                                        AudioBufferList *outOutputData,
-                                        const AudioTimeStamp *inOutputTime,
-                                        void *inClientData) {
-  AudioCaptureManager *audioManager =
-      (__bridge AudioCaptureManager *)inClientData;
-  [audioManager handleAudioInput:inInputData];
+static OSStatus HandleAudioDeviceIOProc(AudioDeviceID, const AudioTimeStamp *,
+                                        const AudioBufferList *in,
+                                        const AudioTimeStamp *,
+                                        AudioBufferList *,
+                                        const AudioTimeStamp *, void *client) {
+  // The HAL ignores the return value (AudioHardware.h: "should always be 0").
+  // Failures are reported through the counters in the context.
+  capture_write_input(*static_cast<capture_context *>(client), in);
   return noErr;
 }
 
-- (void)handleAudioInput:(const AudioBufferList *)bufferList {
-  if (!_isCapturing || !_audioDataCallback) {
+- (void)startDrainTimer {
+  _drainBuffer.assign(kBaseDrainBufferSize * _ctx->channels, 0.0f);
+
+  _drainTimer =
+      dispatch_source_create(DISPATCH_SOURCE_TYPE_TIMER, 0, 0, _drainQueue);
+  dispatch_source_set_timer(_drainTimer, DISPATCH_TIME_NOW, kDrainTimerInterval,
+                            kDrainTimerLeeway);
+  dispatch_source_set_event_handler(_drainTimer, ^{
+    [self drainAudio];
+  });
+
+  dispatch_activate(_drainTimer);
+}
+
+- (void)stopDrainTimer {
+  if (!_drainTimer) {
     return;
   }
 
+  dispatch_source_cancel(_drainTimer);
+  dispatch_release(_drainTimer);
+  _drainTimer = NULL;
+
+  // Runs after any handler still in progress and picks up whatever the I/O
+  // proc wrote before AudioDeviceStop returned.
+  dispatch_sync(_drainQueue, ^{
+    [self drainAudio];
+  });
+}
+
+// Not in the public header; the tests use it to check that stopCapture:
+// leaves nothing behind for the next recording.
+- (BOOL)ringIsEmpty {
+  return _ctx->ring->finished_reading();
+}
+
+- (void)drainAudio {
   @autoreleasepool {
-    // Validate input data
-    if (!bufferList || bufferList->mNumberBuffers == 0) {
-      scribe_log("AudioCaptureManager", "Invalid buffer list received",
-                 OS_LOG_TYPE_ERROR);
-      return;
-    }
-
-    const UInt32 numBuffers = bufferList->mNumberBuffers;
-    const UInt32 numChannels = _sourceFormat.mChannelsPerFrame;
-    const BOOL isInterleaved =
-        !(_sourceFormat.mFormatFlags & kAudioFormatFlagIsNonInterleaved);
-
-    NSData *audioData = nil;
-
-    if (isInterleaved || numChannels <= 1) {
-      // Sub-device input streams (e.g. an audio interface's own inputs) come
-      // first and the tap's stream is last.
-      const AudioBuffer *buffer = &bufferList->mBuffers[numBuffers - 1];
-      if (!buffer->mData || buffer->mDataByteSize == 0) {
-        return;
-      }
-      audioData = [[NSData alloc] initWithBytes:buffer->mData
-                                         length:buffer->mDataByteSize];
-    } else {
-      // Non-interleaved: the tap contributes one mono buffer per channel, and
-      // they are the last numChannels buffers in the list.
-      if (numBuffers < numChannels) {
-        scribe_log("AudioCaptureManager",
-                   "Fewer input buffers than tap channels", OS_LOG_TYPE_ERROR);
-        return;
-      }
-      const AudioBuffer *channelBuffers =
-          &bufferList->mBuffers[numBuffers - numChannels];
-      const UInt32 channelByteSize = channelBuffers[0].mDataByteSize;
-      const UInt32 numFrames = channelByteSize / sizeof(Float32);
-      if (numFrames == 0) {
-        return;
-      }
-
-      for (UInt32 channel = 0; channel < numChannels; channel++) {
-        if (!channelBuffers[channel].mData ||
-            channelBuffers[channel].mDataByteSize != channelByteSize) {
-          scribe_log("AudioCaptureManager", "Mismatched tap channel buffers",
-                     OS_LOG_TYPE_ERROR);
-          return;
+    std::size_t n;
+    while ((n = _ctx->ring->read(_drainBuffer.data(), _drainBuffer.size())) >
+           0) {
+      // Copy now: the next read overwrites _drainBuffer.
+      NSData *audioData = [[NSData alloc] initWithBytes:_drainBuffer.data()
+                                                 length:n * sizeof(float)];
+      dispatch_async(dispatch_get_main_queue(), ^{
+        if (self->_audioDataCallback) {
+          self->_audioDataCallback(audioData);
         }
-      }
-
-      NSMutableData *interleaved = [[NSMutableData alloc]
-          initWithLength:numFrames * numChannels * sizeof(Float32)];
-      Float32 *output = (Float32 *)interleaved.mutableBytes;
-      for (UInt32 channel = 0; channel < numChannels; channel++) {
-        const Float32 *input = (const Float32 *)channelBuffers[channel].mData;
-        for (UInt32 frame = 0; frame < numFrames; frame++) {
-          output[frame * numChannels + channel] = input[frame];
-        }
-      }
-      audioData = interleaved;
+      });
+      [audioData release];
     }
-
-    // Send to callback on main thread
-    dispatch_async(dispatch_get_main_queue(), ^{
-      if (self->_audioDataCallback) {
-        self->_audioDataCallback(audioData);
-      }
-    });
-    [audioData release];
   }
 }
 
@@ -402,6 +420,7 @@ static OSStatus HandleAudioDeviceIOProc(AudioDeviceID inDevice,
                       : "interleaved"));
 
   scribe_log("AudioCaptureManager", "Audio tap setup successfully");
+
   return YES;
 }
 
@@ -614,6 +633,7 @@ static OSStatus HandleAudioDeviceIOProc(AudioDeviceID inDevice,
 
   _aggregateDeviceID = aggregateDeviceID;
   scribe_log("AudioCaptureManager", "Aggregate device setup successfully");
+
   return YES;
 }
 
@@ -637,7 +657,7 @@ static OSStatus HandleAudioDeviceIOProc(AudioDeviceID inDevice,
 
   // Add listener for input device changes
   OSStatus status = AudioObjectAddPropertyListenerBlock(
-      kAudioObjectSystemObject, &propertyAddress, self->_audioQueue,
+      kAudioObjectSystemObject, &propertyAddress, _audioQueue,
       self->_deviceChangeListener);
 
   if (status != noErr) {
@@ -648,9 +668,9 @@ static OSStatus HandleAudioDeviceIOProc(AudioDeviceID inDevice,
 
   // Add listener for output device changes
   propertyAddress.mSelector = kAudioHardwarePropertyDefaultOutputDevice;
-  status = AudioObjectAddPropertyListenerBlock(
-      kAudioObjectSystemObject, &propertyAddress, self->_audioQueue,
-      self->_deviceChangeListener);
+  status = AudioObjectAddPropertyListenerBlock(kAudioObjectSystemObject,
+                                               &propertyAddress, _audioQueue,
+                                               self->_deviceChangeListener);
 
   if (status != noErr) {
     scribe_log("AudioCaptureManager",
@@ -666,7 +686,7 @@ static OSStatus HandleAudioDeviceIOProc(AudioDeviceID inDevice,
   scribe_log("AudioCaptureManager", "Handling device change");
 
   // If we're currently capturing, we need to recreate the audio setup
-  BOOL wasCapturing = _isCapturing;
+  BOOL wasCapturing = _ctx->capturing.load(std::memory_order_acquire);
   if (wasCapturing) {
     NSError *error = nil;
     [self stopCapture:&error];
@@ -874,5 +894,4 @@ static OSStatus HandleAudioDeviceIOProc(AudioDeviceID inDevice,
                     completion(status);
                   }];
 }
-
 @end

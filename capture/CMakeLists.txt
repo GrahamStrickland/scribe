@@ -1,5 +1,6 @@
 add_library(capture STATIC 
-    ${CMAKE_CURRENT_SOURCE_DIR}/audiocapturemanager.mm 
+    ${CMAKE_CURRENT_SOURCE_DIR}/audiocapturemanager.mm
+    ${CMAKE_CURRENT_SOURCE_DIR}/capturecontext.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/coreaudiocapturebackend.mm
 )
 
