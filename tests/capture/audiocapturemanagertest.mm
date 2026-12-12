@@ -47,8 +47,8 @@ bool drain_main_queue() {
 // Runs the main run loop for `seconds`, so main-queue blocks are delivered
 // while it waits, as they are in the app.
 void run_main_loop_for(double seconds) {
-  const auto deadline = std::chrono::steady_clock::now() +
-                        std::chrono::duration<double>(seconds);
+  const auto deadline =
+      std::chrono::steady_clock::now() + std::chrono::duration<double>(seconds);
   while (std::chrono::steady_clock::now() < deadline) {
     CFRunLoopRunInMode(kCFRunLoopDefaultMode, 0.01, true);
   }
@@ -397,8 +397,8 @@ TEST_CASE("AudioCaptureManager delivers recorded audio, and each recording "
     REQUIRE(events->takes[0].samples == first_take_samples);
 
     for (const take &t : events->takes) {
-      INFO("channels " << t.channels << ", samples " << t.samples
-                       << ", chunks " << t.chunks);
+      INFO("channels " << t.channels << ", samples " << t.samples << ", chunks "
+                       << t.chunks);
       REQUIRE(t.channels > 0);
       REQUIRE(t.chunks > 0);
       REQUIRE(t.partial_frame_chunks == 0);
@@ -408,7 +408,8 @@ TEST_CASE("AudioCaptureManager delivers recorded audio, and each recording "
       // could have produced at up to 192 kHz.
       const std::size_t frames = t.samples / t.channels;
       REQUIRE(frames >= 2 * 4096);
-      REQUIRE(frames <= static_cast<std::size_t>(192000 * (take_seconds + 0.5)));
+      REQUIRE(frames <=
+              static_cast<std::size_t>(192000 * (take_seconds + 0.5)));
     }
 
     [manager setAudioFormatCallback:nil];
