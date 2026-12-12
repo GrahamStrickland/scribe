@@ -44,6 +44,9 @@ jobs:
         git ls-files -z '*.qml' | xargs -0 "$QT_ROOT_DIR/bin/qmlformat" --inplace
         git diff --exit-code -- '*.qml'
 
+    - name: Lint QML
+      run: cmake --build ${{github.workspace}}/build --target all_qmllint
+
   tidy:
     name: Tidy
     runs-on: macos-latest
@@ -92,9 +95,6 @@ jobs:
 
     - name: Build Scribe
       run: cmake --build ${{github.workspace}}/build --config ${{env.BUILD_TYPE}}
-
-    - name: Lint QML
-      run: cmake --build ${{github.workspace}}/build --target all_qmllint
 
     - name: Test Scribe
       working-directory: ${{github.workspace}}/build
