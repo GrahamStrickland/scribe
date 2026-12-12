@@ -1,10 +1,5 @@
-/**
- * @file audiocapturemanager.h
- * @brief Core audio management and capture functionality for macOS.
- *
- * This class provides a high-level interface for capturing audio on macOS.
- * It handles device permissions, audio setup, and streaming capture.
- */
+/// audiocapturemanager.h
+/// Core audio management and capture functionality for macOS.
 
 #import <AVFoundation/AVFoundation.h>
 #import <AudioToolbox/AudioToolbox.h>
@@ -12,10 +7,6 @@
 #import <Foundation/Foundation.h>
 #import <dlfcn.h>
 
-/**
- * @enum PermissionStatus
- * @brief Represents the current status of audio permission.
- */
 typedef NS_ENUM(NSInteger, PermissionStatus) {
   PermissionStatusAuthorized,
   PermissionStatusDenied,
@@ -29,137 +20,115 @@ typedef int (*TCCPreflightFuncType)(CFStringRef service,
 typedef void (*TCCRequestFuncType)(CFStringRef service, CFDictionaryRef options,
                                    void (^completionHandler)(BOOL granted));
 
-/**
- * @class AudioCaptureManager
- * @brief Manages permissions for audio device access and capture on macOS.
- */
+/// Provides a high-level interface for capturing audio on macOS.
+/// Handles device permissions, audio setup, and streaming audio capture.
 @interface AudioCaptureManager : NSObject
 
-/**
- * @brief returns the singleton instance of AudioCaptureManager
- * @return The shared AudioCaptureManager instance.
- */
+/// The singleton instance of `AudioCaptureManager`
+///
+/// @return The shared `AudioCaptureManager` instance.
 + (instancetype)sharedInstance;
 
-/**
- * @name Audio Control Methods
- * Methods for controlling audio capture and streaming.
- */
+// Audio Control Methods
 
-/**
- * @brief Start capturing audio from the system.
- * @param error Pointer to `NSError` object that will be set if an error occurs.
- * @param `YES` if capture started successfully, `NO` otherwise.
- * @note Requires proper permissions and device setup before starting.
- */
+/// Starts capturing system audio.
+///
+/// @param error Pointer to `NSError` object that will be set if an error
+/// occurs, most likely from lacking permissions or failure to create audio tap.
+///
+/// @return `YES` if capture started successfully, `NO` otherwise.
+/// @note Requires proper permissions and device setup before starting.
 - (BOOL)startCapture:(NSError **)error;
 
-/**
- * @brief Stop the current audio capture session.
- * @param error Pointer to `NSError` object that will be set if an error occurs.
- * @return `YES` if capture stopped successfully, `NO` otherwise.
- */
+/// Stops the current audio capture session.
+///
+/// @param error Pointer to `NSError` object that will be set if an error occurs
+/// while stopping the device procedure or stopping audio capture.
+///
+/// @return `YES` if capture stopped successfully, `NO` otherwise.
 - (BOOL)stopCapture:(NSError **)error;
 
-/**
- * @brief Set the callback function for configuring the audio engine to
- * capture audio data.
- * @param callback Block that will be called with the sample rate and number
- * of channels of the data delivered to the audio data callback.
- * @note The callback is invoked on the main thread each time capture starts,
- * before any audio data is delivered.
- */
+/// Sets the callback function for configuring the audio engine to
+/// capture audio data.
+///
+/// Thread: main thread only. Invoked on the main thread each time capture
+/// starts, before any audio data is delivered.
+///
+/// @param callback Block that will be called with the sample rate and number
+/// of channels of the data delivered to the audio data callback.
 - (void)setAudioFormatCallback:(void (^)(Float64 sampleRate,
                                          UInt32 numChannels))callback;
 
-/**
- * @brief Set the callback function for receiving captured audio data.
- * @param callback Block that will be called with captured audio data.
- * @note The callback is invoked on a dedicated audio queue thread.
- */
+/// Sets the callback function for receiving captured audio data.
+///
+/// Thread: audio queue thread only.
+///
+/// @param callback Block that will be called with captured audio data.
 - (void)setAudioDataCallback:(void (^)(NSData *audioData))callback;
 
-/**
- * @name Audio Setup and Management Methods
- */
+// Audio Setup and Management Methods
 
-/**
- * @brief Set up audio tap if not already configured.
- * @param error Pointer to `NSError` object that will be set if an error occurs.
- * @return `YES` if startup was successful or already done, `NO` otherwise.
- */
+/// Sets up audio tap if not already configured.
+///
+/// @param error Pointer to `NSError` object that will be set if an error
+/// occurs, most likely from failure to create audio tap or to get its format.
+///
+/// @return `YES` if startup was successful or already done, `NO` otherwise.
 - (BOOL)setupAudioTapIfNeeded:(NSError **)error;
 
-/**
- * @brief Set up aggregate device if needed for audio capture.
- * @param `error` Pointer to `NSError` object that will be set if an error
- * occurs.
- * @return `YES` if setup was successful or already done, `NO` otherwise.
- */
+/// Sets up aggregate device if needed for audio capture.
+///
+/// @param error Pointer to `NSError` object that will be set if an error
+/// occurs.
+///
+/// @return `YES` if setup was successful or already done, `NO` otherwise.
 - (BOOL)setupAggregateDeviceIfNeeded:(NSError **)error;
 
-/**
- * @brief Clean up and release audio resources.
- * @note Called internally during deallocation or when stopping capture.
- */
+/// Cleans up and releases audio resources.
+/// @note Called internally during deallocation or when stopping capture.
 - (void)destroyAudioResources;
 
-/**
- * @brief Start monitoring for audio device changes.
- * @note Sets up listeners for device configuration changes.
- */
+/// Starts monitoring for audio device changes.
+/// @note Sets up listeners for device configuration changes.
 - (void)startDeviceMonitoring;
 
-/**
- * @brief Stop monitoring for audio device changes.
- * @note Removes device configuration change listeners.
- */
+/// Stops monitoring for audio device changes.
+/// @note Removes device configuration change listeners.
 - (void)stopDeviceMonitoring;
 
-/**
- * @brief Handle changes in audio device configuration.
- * @not Called automatically when device changes are detected.
- */
+/// Handles changes in audio device configuration.
+/// @not Called automatically when device changes are detected.
 - (void)handleDeviceChange;
 
-/**
- * @name Permission Methods
- */
+// Permission Methods
 
-/**
- * @brief Get current permission status for audio devices.
- * @return `PermissionStatus` containing permission status.
- */
+/// Gets current permission status for audio devices.
+///
+/// @return `PermissionStatus` containing permission status.
 - (PermissionStatus)getPermission;
 
-/**
- * @brief Request permission to access system audio.
- * @param completion Block called with permission result.
- */
+/// Requests permission to access system audio.
+///
+/// @param completion Block called with permission result.
 - (void)requestPermission:(void (^)(PermissionStatus))completion;
 
-/**
- * @name Private TCC (Transparency, Consent, and Control) Methods
- */
+// Private TCC (Transparency, Consent, and Control) Methods
 
-/**
- * @brief Intialize the TCC framework for permission handling.
- * @note This is called internally during initialization.
- */
+/// Intializes the TCC framework for permission handling.
+/// @note This is called internally during initialization.
 - (void)initializeTCCFramework;
 
-/**
- * @brief Check current TCC permission status for a service.
- * @param service The service identifier to check.
- * @return `int` representing the permission status.
- */
+/// Checks current TCC permission status for a service.
+///
+/// @param service The service identifier to check.
+///
+/// @return `int` representing the permission status.
 - (int)checkTCCPermission:(NSString *)service;
 
-/**
- * @brief Request TCC permission for a specific service.
- * @param service The service identifier to request permission for.
- * @param completion Block called with the grant status.
- */
+/// Requests TCC permission for a specific service.
+///
+/// @param service The service identifier to request permission for.
+/// @param completion Block called with the grant status.
 - (void)requestTCCPermission:(NSString *)service
                   completion:(void (^)(BOOL granted))completion;
 @end
