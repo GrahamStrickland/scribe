@@ -16,13 +16,13 @@ public:
 
   /// Storage for `count` items, possibly split across the end of the buffer.
   struct write_region {
-    T *m_first;
-    std::size_t m_first_size;
-    T *m_second;
-    std::size_t m_second_size;
+    T *first;
+    std::size_t first_size;
+    T *second;
+    std::size_t second_size;
 
     T &operator[](std::size_t i) {
-      return i < m_first_size ? m_first[i] : m_second[i - m_first_size];
+      return i < first_size ? first[i] : second[i - first_size];
     }
   };
 
@@ -77,9 +77,8 @@ public:
       return false;
     }
 
-    std::copy_n(items, region.m_first_size, region.m_first);
-    std::copy_n(items + region.m_first_size, region.m_second_size,
-                region.m_second);
+    std::copy_n(items, region.first_size, region.first);
+    std::copy_n(items + region.first_size, region.second_size, region.second);
     commit_write(count);
 
     return true;

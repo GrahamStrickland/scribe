@@ -171,8 +171,8 @@ TEST_CASE("reserve_write() splits the region at the end of the storage",
   SECTION("contiguous when it fits before the end") {
     decltype(ring)::write_region region{};
     REQUIRE(ring.reserve_write(5, region));
-    REQUIRE(region.m_first_size == 5);
-    REQUIRE(region.m_second_size == 0);
+    REQUIRE(region.first_size == 5);
+    REQUIRE(region.second_size == 0);
   }
 
   SECTION("split when it straddles the end") {
@@ -182,17 +182,17 @@ TEST_CASE("reserve_write() splits the region at the end of the storage",
 
     decltype(ring)::write_region region{};
     REQUIRE(ring.reserve_write(5, region));
-    REQUIRE(region.m_first_size == 2);
-    REQUIRE(region.m_second_size == 3);
+    REQUIRE(region.first_size == 2);
+    REQUIRE(region.second_size == 3);
 
     // operator[] maps a logical index onto whichever part holds it.
     for (std::size_t i = 0; i < 5; ++i) {
       region[i] = static_cast<int>(10 + i);
     }
-    REQUIRE(region.m_first[0] == 10);
-    REQUIRE(region.m_first[1] == 11);
-    REQUIRE(region.m_second[0] == 12);
-    REQUIRE(region.m_second[2] == 14);
+    REQUIRE(region.first[0] == 10);
+    REQUIRE(region.first[1] == 11);
+    REQUIRE(region.second[0] == 12);
+    REQUIRE(region.second[2] == 14);
 
     ring.commit_write(5);
     REQUIRE(read_all(ring) == sequence(10, 5));
