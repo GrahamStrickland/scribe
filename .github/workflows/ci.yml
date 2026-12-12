@@ -27,6 +27,32 @@ jobs:
         -not -path "./build/*" -not -path "./.git/*" -print0
         | xargs -0 clang-format -style=file --dry-run -Werror
 
+  tidy:
+    name: tidy
+    runs-on: macos-latest
+
+    steps:
+    - uses: actions/checkout@v6
+
+    - name: Install clang-tidy
+      run: brew install clang-tidy
+
+    - name: Install Qt
+      uses: jurplel/install-qt-action@v4
+      with:
+        version: ${{env.QT_VERSION}}
+        host: mac
+        target: desktop
+        arch: clang_64
+        modules: qtmultimedia
+        cache: true
+
+    - name: Configure CMake
+      run: cmake -B ${{github.workspace}}/build -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}} -DCMAKE_PREFIX_PATH=$QT_ROOT_DIR -DENABLE_CLANG_TIDY=on
+
+    - name: Build
+      run: cmake --build ${{github.workspace}}/build --config ${{env.BUILD_TYPE}}
+
   build:
     name: Build&Test
     runs-on: macos-latest
