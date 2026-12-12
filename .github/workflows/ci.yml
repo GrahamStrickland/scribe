@@ -8,7 +8,9 @@ on:
 
 env:
   BUILD_TYPE: Release
-  QT_VERSION: 6.12.0
+  QT_VERSION: 6.12.1
+  HOMEBREW_NO_AUTO_UPDATE: 1
+  HOMEBREW_NO_INSTALL_CLEANUP: 1
 
 jobs:
   format:
@@ -21,11 +23,26 @@ jobs:
     - name: Install clang-format
       run: brew install clang-format
 
-    - name: Check formatting
+    - name: Install Qt
+      uses: jurplel/install-qt-action@v4
+      with:
+        version: ${{env.QT_VERSION}}
+        host: mac
+        target: desktop
+        arch: clang_64
+        modules: qtmultimedia
+        cache: true
+
+    - name: Check C++ formatting
       run: >
         find . \( -name "*.cpp" -o -name "*.h" -o -name "*.hpp" -o -name "*.mm" -o -name "*.m" \)
         -not -path "./build/*" -not -path "./.git/*" -print0
         | xargs -0 clang-format -style=file --dry-run -Werror
+
+    - name: Check QML formatting
+      run: |
+        git ls-files -z '*.qml' | xargs -0 "$QT_ROOT_DIR/bin/qmlformat" --inplace
+        git diff --exit-code -- '*.qml'
 
   tidy:
     name: Tidy
@@ -47,10 +64,10 @@ jobs:
         modules: qtmultimedia
         cache: true
 
-    - name: Configure CMake
+    - name: Configure CMake with clang-tidy
       run: cmake -B ${{github.workspace}}/build -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}} -DCMAKE_PREFIX_PATH=$QT_ROOT_DIR -DCMAKE_CXX_CLANG_TIDY="$(brew --prefix llvm)/bin/clang-tidy" -DENABLE_CLANG_TIDY=on
 
-    - name: Build
+    - name: Build with clang-tidy
       run: cmake --build ${{github.workspace}}/build --config ${{env.BUILD_TYPE}}
 
   build:
@@ -73,10 +90,13 @@ jobs:
     - name: Configure CMake
       run: cmake -B ${{github.workspace}}/build -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}} -DCMAKE_PREFIX_PATH=$QT_ROOT_DIR
 
-    - name: Build
+    - name: Build Scribe
       run: cmake --build ${{github.workspace}}/build --config ${{env.BUILD_TYPE}}
 
-    - name: Test
+    - name: Lint QML
+      run: cmake --build ${{github.workspace}}/build --target all_qmllint
+
+    - name: Test Scribe
       working-directory: ${{github.workspace}}/build
       run: ctest -C ${{env.BUILD_TYPE}} --output-on-failure
 
@@ -97,17 +117,17 @@ jobs:
         modules: qtmultimedia
         cache: true
 
-    - name: Configure CMake
+    - name: Configure CMake with AddressSanitizer
       run: >
         cmake -B ${{github.workspace}}/build-asan
         -DCMAKE_BUILD_TYPE=Debug
         -DSCRIBE_ENABLE_ASAN=ON
         -DCMAKE_PREFIX_PATH=$QT_ROOT_DIR
 
-    - name: Build
+    - name: Build Scribe with AddressSanitizer
       run: cmake --build ${{github.workspace}}/build-asan
 
-    - name: Test
+    - name: Test with AddressSanitizer
       working-directory: ${{github.workspace}}/build-asan
       env:
         ASAN_OPTIONS: detect_leaks=0:abort_on_error=1
@@ -130,7 +150,7 @@ jobs:
         modules: qtmultimedia
         cache: true
 
-    - name: Configure CMake
+    - name: Configure CMake with ThreadSanitizer
       run: >
         cmake -B ${{github.workspace}}/build-tsan
         -DCMAKE_BUILD_TYPE=Debug
@@ -139,16 +159,12 @@ jobs:
 
     # Only the lock-free code is checked: Qt itself isn't built with TSan, so
     # tests that go through Qt's threads would report false positives.
-    - name: Build
+    - name: Build with ThreadSanitizer
       run: cmake --build ${{github.workspace}}/build-tsan --target spsc_ring_buffer_test capture_context_test
 
     # Races are timing-dependent, so run the test several times.
-    - name: Test
+    - name: Test with ThreadSanitizer
       working-directory: ${{github.workspace}}/build-tsan
       env:
         TSAN_OPTIONS: halt_on_error=1
-      run: |
-        for i in $(seq 1 10); do
-          ./tests/spsc_ring_buffer_test
-          ./tests/capture_context_test
-        done
+      run: ctest --repeat until-fail:10 -R 'spsc_ring_buffer|capture_context'
