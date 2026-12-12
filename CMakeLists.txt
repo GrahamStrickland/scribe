@@ -6,8 +6,13 @@ project(Scribe
     LANGUAGES CXX OBJCXX
 )
 
-set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_EXPORT_COMPILE_COMMANDS on)
+set(CMAKE_CXX_STANDARD 26)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+    set(CMAKE_CXX_FLAGS "-std=c++26 -Wall -Wextra -Werror -Wdocumentation -Wdocumentation-unknown-command")
+endif()
 
 option(SCRIBE_ENABLE_ASAN "Build with AddressSanitizer instrumentation" OFF)
 
