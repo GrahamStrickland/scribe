@@ -61,7 +61,7 @@ typedef void (*TCCRequestFuncType)(CFStringRef service, CFDictionaryRef options,
 
 /// Sets the callback function for receiving captured audio data.
 ///
-/// Thread: audio queue thread only.
+/// Thread: main queue thread.
 ///
 /// @param callback Block that will be called with captured audio data.
 - (void)setAudioDataCallback:(void (^)(NSData *audioData))callback;
@@ -97,7 +97,7 @@ typedef void (*TCCRequestFuncType)(CFStringRef service, CFDictionaryRef options,
 - (void)stopDeviceMonitoring;
 
 /// Handles changes in audio device configuration.
-/// @not Called automatically when device changes are detected.
+/// @note Called automatically when device changes are detected.
 - (void)handleDeviceChange;
 
 // Permission Methods
