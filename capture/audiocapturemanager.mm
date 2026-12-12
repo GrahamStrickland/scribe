@@ -26,11 +26,33 @@ static const UInt64 kDrainTimerLeeway = 10 * NSEC_PER_MSEC;
 @end
 
 @implementation AudioCaptureManager {
-  std::unique_ptr<capture_context> _ctx;
+  // Permission handling
+  void *_tccHandle;
+  TCCPreflightFuncType _preflightFunc;
+  TCCRequestFuncType _requestFunc;
+
+  // Audio device properties
+  AudioDeviceID _aggregateDeviceID;
+  AudioDeviceIOProcID _deviceProcID;
+  AudioStreamBasicDescription _sourceFormat;
+  AudioObjectPropertyListenerBlock _deviceChangeListener;
+
+  // Audio tap properties
+  NSUUID *_tapUID;
+  AudioObjectID _tapObjectID;
+
+  // Dispatch handling
   dispatch_queue_t _audioQueue;
   dispatch_queue_t _drainQueue; // Serial queue read by timer only
   dispatch_source_t _drainTimer;
+  std::unique_ptr<capture_context> _ctx;
   std::vector<float> _drainBuffer;
+
+  // Callback for target audio format configuration
+  void (^_audioFormatCallback)(Float64, UInt32);
+
+  // Callback for audio data
+  void (^_audioDataCallback)(NSData *audioData);
 }
 
 #pragma mark - Singleton
@@ -338,8 +360,8 @@ static OSStatus HandleAudioDeviceIOProc(AudioDeviceID, const AudioTimeStamp *,
       NSData *audioData = [[NSData alloc] initWithBytes:_drainBuffer.data()
                                                  length:n * sizeof(float)];
       dispatch_async(dispatch_get_main_queue(), ^{
-        if (self->_audioDataCallback) {
-          self->_audioDataCallback(audioData);
+        if (_audioDataCallback) {
+          _audioDataCallback(audioData);
         }
       });
       [audioData release];
@@ -658,7 +680,7 @@ static OSStatus HandleAudioDeviceIOProc(AudioDeviceID, const AudioTimeStamp *,
   // Add listener for input device changes
   OSStatus status = AudioObjectAddPropertyListenerBlock(
       kAudioObjectSystemObject, &propertyAddress, _audioQueue,
-      self->_deviceChangeListener);
+      _deviceChangeListener);
 
   if (status != noErr) {
     scribe_log("AudioCaptureManager",
@@ -670,7 +692,7 @@ static OSStatus HandleAudioDeviceIOProc(AudioDeviceID, const AudioTimeStamp *,
   propertyAddress.mSelector = kAudioHardwarePropertyDefaultOutputDevice;
   status = AudioObjectAddPropertyListenerBlock(kAudioObjectSystemObject,
                                                &propertyAddress, _audioQueue,
-                                               self->_deviceChangeListener);
+                                               _deviceChangeListener);
 
   if (status != noErr) {
     scribe_log("AudioCaptureManager",
@@ -894,4 +916,5 @@ static OSStatus HandleAudioDeviceIOProc(AudioDeviceID, const AudioTimeStamp *,
                     completion(status);
                   }];
 }
+
 @end

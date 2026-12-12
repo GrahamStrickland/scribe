@@ -33,27 +33,7 @@ typedef void (*TCCRequestFuncType)(CFStringRef service, CFDictionaryRef options,
  * @class AudioCaptureManager
  * @brief Manages permissions for audio device access and capture on macOS.
  */
-@interface AudioCaptureManager : NSObject {
-  void *_tccHandle;
-  TCCPreflightFuncType _preflightFunc;
-  TCCRequestFuncType _requestFunc;
-
-  // Audio properties
-  AudioDeviceID _aggregateDeviceID;
-  AudioDeviceIOProcID _deviceProcID;
-  AudioStreamBasicDescription _sourceFormat;
-  AudioObjectPropertyListenerBlock _deviceChangeListener;
-
-  // Callback for target audio format configuration
-  void (^_audioFormatCallback)(Float64, UInt32);
-
-  // Callback for audio data
-  void (^_audioDataCallback)(NSData *audioData);
-
-  // Tap properties
-  NSUUID *_tapUID;
-  AudioObjectID _tapObjectID;
-}
+@interface AudioCaptureManager : NSObject
 
 /**
  * @brief returns the singleton instance of AudioCaptureManager
