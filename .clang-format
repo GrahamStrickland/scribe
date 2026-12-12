@@ -11,3 +11,4 @@ IncludeCategories:
     Priority: 2
   - Regex: '^"'                 # project headers
     Priority: 4
+IncludeIsMainRegex: true

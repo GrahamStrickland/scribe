@@ -6,8 +6,9 @@
 /// through Apple's unified logging system (`os_log`), so they can be viewed and
 /// filtered in Console.app and colorized by their os_log type.
 
-#import <os/log.h>
 #import <string>
+
+#import <os/log.h>
 
 /// Log a message with a specified severity level.
 ///

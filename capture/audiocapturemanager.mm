@@ -1,14 +1,14 @@
+#include <memory>
+#include <vector>
+
+#import <AudioToolbox/AudioToolbox.h>
+#include <CoreAudio/AudioHardwareTapping.h>
+#include <CoreAudio/CATapDescription.h>
+#import <CoreAudio/CoreAudio.h>
+
 #import "audiocapturemanager.h"
 #import "capturecontext.h"
 #import "logutil.h"
-#import <AudioToolbox/AudioToolbox.h>
-#import <CoreAudio/CoreAudio.h>
-
-#include <CoreAudio/AudioHardwareTapping.h>
-#include <CoreAudio/CATapDescription.h>
-
-#include <memory>
-#include <vector>
 
 // Constants for audio format
 static const UInt32 kPreferredBufferSize =

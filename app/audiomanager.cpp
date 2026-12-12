@@ -1,9 +1,8 @@
-#include "audiomanager.h"
-
 #include <memory>
 #include <string>
 
 #include "audioengine.h"
+#include "audiomanager.h"
 #include "coreaudiocapturebackend.h"
 #include "logutil.h"
 

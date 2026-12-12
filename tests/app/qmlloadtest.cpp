@@ -2,7 +2,6 @@
 #include <QQmlApplicationEngine>
 #include <QQmlError>
 #include <QStringList>
-
 #include <catch2/catch_test_macros.hpp>
 
 // Run with QT_QPA_PLATFORM=offscreen (set by tests/CMakeLists.txt).

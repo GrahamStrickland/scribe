@@ -1,11 +1,11 @@
-#import "coreaudiocapturebackend.h"
-#import "audiocapturemanager.h"
-#import "logutil.h"
+#include <string>
 
 #import <Foundation/Foundation.h>
 #import <dispatch/dispatch.h>
 
-#include <string>
+#import "audiocapturemanager.h"
+#import "coreaudiocapturebackend.h"
+#import "logutil.h"
 
 // The capture library is built without ARC, so `captureManager` is owned
 // manually: retained by alloc/init in the constructor and released in the
@@ -32,13 +32,15 @@ core_audio_capture_backend::core_audio_capture_backend() : pimpl(new impl) {
 
   [pimpl->captureManager
       setAudioFormatCallback:^(Float64 sampleRate, UInt32 numChannels) {
-        if (state->format_callback)
+        if (state->format_callback) {
           state->format_callback(sampleRate, numChannels);
+        }
       }];
 
   [pimpl->captureManager setAudioDataCallback:^(NSData *audioData) {
-    if (!audioData || !state->audio_callback)
+    if (!audioData || !state->audio_callback) {
       return;
+    }
     const auto *samples = static_cast<const float *>([audioData bytes]);
     state->audio_callback(
         std::span<const float>(samples, [audioData length] / sizeof(float)));

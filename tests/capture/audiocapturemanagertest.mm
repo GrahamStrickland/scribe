@@ -1,15 +1,14 @@
-#import "audiocapturemanager.h"
-#import <Foundation/Foundation.h>
-
-#include <CoreAudio/CATapDescription.h>
-
-#include <catch2/catch_test_macros.hpp>
-
 #include <atomic>
 #include <chrono>
 #include <future>
 #include <memory>
 #include <vector>
+
+#include <CoreAudio/CATapDescription.h>
+#import <Foundation/Foundation.h>
+#include <catch2/catch_test_macros.hpp>
+
+#import "audiocapturemanager.h"
 
 namespace {
 bool is_valid_status(int status) {

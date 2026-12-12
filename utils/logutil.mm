@@ -1,7 +1,7 @@
-#import "logutil.h"
-
 #import <mutex>
 #import <unordered_map>
+
+#import "logutil.h"
 
 #ifdef scribe_LOG_STDERR
 #import <cstdio>

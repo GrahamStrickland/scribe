@@ -1,6 +1,6 @@
-#include "capturecontext.h"
-
 #include <cstddef>
+
+#include "capturecontext.h"
 
 void capture_write_input(capture_context &ctx, const AudioBufferList *in) {
   if (!ctx.capturing.load(std::memory_order_acquire)) {

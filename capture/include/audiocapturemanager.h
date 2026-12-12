@@ -1,11 +1,12 @@
 /// audiocapturemanager.h
 /// Core audio management and capture functionality for macOS.
 
+#import <dlfcn.h>
+
 #import <AVFoundation/AVFoundation.h>
 #import <AudioToolbox/AudioToolbox.h>
 #import <CoreAudio/CoreAudio.h>
 #import <Foundation/Foundation.h>
-#import <dlfcn.h>
 
 typedef NS_ENUM(NSInteger, PermissionStatus) {
   PermissionStatusAuthorized,

@@ -1,6 +1,6 @@
-#include <QPointer>
-
 #include <string>
+
+#include <QPointer>
 
 #include "logutil.h"
 #include "recordingcontroller.h"
