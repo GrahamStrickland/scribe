@@ -1,11 +1,12 @@
-#import <mutex>
-#import <unordered_map>
+#include <mutex>
+#include <unordered_map>
 
-#import "logutil.h"
+#include "logutil.h"
 
-#ifdef scribe_LOG_STDERR
-#import <cstdio>
-#import <unistd.h>
+#ifdef SCRIBE_LOG_STDERR
+
+#include <cstdio>
+#include <unistd.h>
 
 namespace {
 // Human-readable name and ANSI color used when mirroring a log type to stderr.
@@ -29,7 +30,7 @@ stderr_style StyleForType(os_log_type_t type) {
   }
 }
 } // namespace
-#endif // scribe_LOG_STDERR
+#endif // SCRIBE_LOG_STDERR
 
 namespace {
 // Returns a process-lifetime os_log object for the given component, creating it
@@ -55,7 +56,7 @@ void scribe_log(const std::string &component, const std::string &message,
   os_log_with_type(log_for_component(component), type, "%{public}s",
                    message.c_str());
 
-#ifdef scribe_LOG_STDERR
+#ifdef SCRIBE_LOG_STDERR
   // Debug builds also mirror to stderr, since os_log does not write to the
   // terminal. ANSI colors are only emitted when stderr is an interactive
   // terminal, so redirected logs stay free of escape codes.
@@ -63,5 +64,5 @@ void scribe_log(const std::string &component, const std::string &message,
   const bool tty = isatty(fileno(stderr)) != 0;
   fprintf(stderr, "%s[%s] [%s] %s%s\n", tty ? style.color : "", style.name,
           component.c_str(), message.c_str(), tty ? "\033[0m" : "");
-#endif
+#endif // SCRIBE_LOG_STDERR
 }

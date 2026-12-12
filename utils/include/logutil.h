@@ -6,9 +6,12 @@
 /// through Apple's unified logging system (`os_log`), so they can be viewed and
 /// filtered in Console.app and colorized by their os_log type.
 
-#import <string>
+#ifndef LOG_UTIL_H
+#define LOG_UTIL_H
 
-#import <os/log.h>
+#include <string>
+
+#include <os/log.h>
 
 /// Log a message with a specified severity level.
 ///
@@ -42,3 +45,5 @@
 ///              OS_LOG_TYPE_ERROR);
 void scribe_log(const std::string &component, const std::string &message,
                 os_log_type_t type = OS_LOG_TYPE_DEFAULT);
+
+#endif // LOG_UTIL_H
