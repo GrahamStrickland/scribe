@@ -55,7 +55,7 @@ static const UInt64 kDrainTimerLeeway = 10 * NSEC_PER_MSEC;
   void (^_audioDataCallback)(NSData *audioData);
 }
 
-#pragma mark - Singleton
+// Singleton
 
 static AudioCaptureManager *sharedInstance = nil;
 
@@ -127,7 +127,7 @@ static AudioCaptureManager *sharedInstance = nil;
   [super dealloc];
 }
 
-#pragma mark - Audio Control Methods
+// Audio Control Methods
 
 - (BOOL)startCapture:(NSError **)error {
   if (_ctx->capturing.load(std::memory_order_acquire)) {
@@ -289,7 +289,7 @@ static AudioCaptureManager *sharedInstance = nil;
   return YES;
 }
 
-#pragma mark - Audio Callbacks
+// Audio Callbacks
 
 - (void)setAudioFormatCallback:(void (^)(Float64 sampleRate,
                                          UInt32 numChannels))callback {
@@ -369,7 +369,7 @@ static OSStatus HandleAudioDeviceIOProc(AudioDeviceID, const AudioTimeStamp *,
   }
 }
 
-#pragma mark - Audio Setup Methods
+// Audio Setup Methods
 
 - (CATapDescription *)tapDescription {
   CATapDescription *desc = [[[CATapDescription alloc]
@@ -446,7 +446,7 @@ static OSStatus HandleAudioDeviceIOProc(AudioDeviceID, const AudioTimeStamp *,
   return YES;
 }
 
-#pragma mark - Aggregate Device Setup
+// Aggregate Device Setup
 
 - (BOOL)setupAggregateDeviceIfNeeded:(NSError **)error {
   if (_aggregateDeviceID != kAudioDeviceUnknown) {
@@ -659,7 +659,7 @@ static OSStatus HandleAudioDeviceIOProc(AudioDeviceID, const AudioTimeStamp *,
   return YES;
 }
 
-#pragma mark - Device Monitoring
+// Device Monitoring
 
 - (void)startDeviceMonitoring {
   scribe_log("AudioCaptureManager", "Starting device monitoring");
@@ -810,7 +810,7 @@ static OSStatus HandleAudioDeviceIOProc(AudioDeviceID, const AudioTimeStamp *,
   scribe_log("AudioCaptureManager", "Audio resources destroyed");
 }
 
-#pragma mark - TCC Framework Methods
+// TCC Framework Methods
 
 - (void)initializeTCCFramework {
   scribe_log("AudioCaptureManager", "Initializing TCC framework");
@@ -884,7 +884,7 @@ static OSStatus HandleAudioDeviceIOProc(AudioDeviceID, const AudioTimeStamp *,
   });
 }
 
-#pragma mark - Permission Methods
+// Permission Methods
 
 - (PermissionStatus)getPermission {
   scribe_log("AudioCaptureManager", "Getting permission");
