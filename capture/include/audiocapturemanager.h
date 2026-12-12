@@ -106,7 +106,7 @@ typedef void (*TCCRequestFuncType)(CFStringRef service, CFDictionaryRef options,
 /// Gets current permission status for audio devices.
 ///
 /// @return `PermissionStatus` containing permission status.
-- (PermissionStatus)getPermission;
+- (PermissionStatus)permissionStatus;
 
 /// Requests permission to access system audio.
 ///

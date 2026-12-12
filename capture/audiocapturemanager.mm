@@ -136,7 +136,7 @@ static AudioCaptureManager *sharedInstance = nil;
 
   scribe_log("AudioCaptureManager", "Starting audio capture");
 
-  auto permission = [self getPermission];
+  auto permission = [self permissionStatus];
   if (permission != PermissionStatus::PermissionStatusAuthorized) {
     if (error) {
       *error = [NSError
@@ -145,7 +145,7 @@ static AudioCaptureManager *sharedInstance = nil;
                  userInfo:@{
                    NSLocalizedDescriptionKey :
                        @"Audio capture permission has not been granted",
-                   @"ErrorLocation" : @"getPermission"
+                   @"ErrorLocation" : @"permissionStatus"
                  }];
     }
     return NO;
@@ -886,7 +886,7 @@ static OSStatus HandleAudioDeviceIOProc(AudioDeviceID, const AudioTimeStamp *,
 
 // Permission Methods
 
-- (PermissionStatus)getPermission {
+- (PermissionStatus)permissionStatus {
   scribe_log("AudioCaptureManager", "Getting permission");
 
   // Check audio recording permission using TCC
