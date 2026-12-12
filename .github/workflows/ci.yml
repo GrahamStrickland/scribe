@@ -28,7 +28,7 @@ jobs:
         | xargs -0 clang-format -style=file --dry-run -Werror
 
   tidy:
-    name: tidy
+    name: Tidy
     runs-on: macos-latest
 
     steps:
