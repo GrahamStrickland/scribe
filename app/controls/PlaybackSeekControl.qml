@@ -1,3 +1,4 @@
+// Contains the current time, scrub slider, and remaining time.
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -5,7 +6,6 @@ import QtMultimedia
 
 import ScribeUI
 
-// Current time, scrub slider, and remaining time.
 Item {
     id: seekControl
 
@@ -22,7 +22,9 @@ Item {
             text: TimeFormatter.toMinutes(seekControl.mediaPlayer.position)
             horizontalAlignment: Text.AlignLeft
             font.pixelSize: 11
-            font.features: { "tnum": 1 }
+            font.features: {
+                "tnum": 1
+            }
             opacity: 0.7
         }
 
@@ -37,7 +39,9 @@ Item {
             text: TimeFormatter.toMinutes(seekControl.mediaPlayer.duration - seekControl.mediaPlayer.position)
             horizontalAlignment: Text.AlignRight
             font.pixelSize: 11
-            font.features: { "tnum": 1 }
+            font.features: {
+                "tnum": 1
+            }
             opacity: 0.7
         }
     }

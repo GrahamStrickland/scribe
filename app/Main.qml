@@ -1,3 +1,4 @@
+/// Contains all controls as well as the main playback area, currently unfilled.
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Dialogs

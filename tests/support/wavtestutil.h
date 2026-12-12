@@ -1,7 +1,6 @@
-/**
- * @file wavtestutil.h
- * @brief Helpers for tests that write a WAV file and inspect the result.
- */
+/// wavtestutil.h
+/// Helpers for tests that write a WAV file and inspect the result.
+
 #ifndef WAV_TEST_UTIL_H
 #define WAV_TEST_UTIL_H
 

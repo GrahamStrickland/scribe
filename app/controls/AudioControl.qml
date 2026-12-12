@@ -1,8 +1,8 @@
+// Contains the mute toggle and volume slider for use in the UI controls.
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 
-// Mute toggle and volume slider.
 Item {
     id: audioControl
 

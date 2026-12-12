@@ -7,17 +7,15 @@
 #include "logutil.h"
 
 audio_manager::audio_manager() {
-  m_audio_engine =
-      new audio::audio_engine(3600.0); // TODO: Figure out a way to set this
-                                       // dynamically or use a sensible default
+  // TODO: Figure out a way to set thisdynamically or use a sensible default
+  m_audio_engine = new audio::audio_engine(3600.0);
   m_backend = std::make_unique<core_audio_capture_backend>();
   connect_backend();
 }
 
 audio_manager::audio_manager(std::unique_ptr<capture_backend> backend) {
-  m_audio_engine =
-      new audio::audio_engine(3600.0); // TODO: Figure out a way to set this
-                                       // dynamically or use a sensible default
+  // TODO: Figure out a way to set thisdynamically or use a sensible default
+  m_audio_engine = new audio::audio_engine(3600.0);
   m_backend = std::move(backend);
   connect_backend();
 }
@@ -34,7 +32,7 @@ audio_manager::~audio_manager() {
 }
 
 permission_status audio_manager::get_permission() {
-  return m_backend->permission();
+  return m_backend->get_permission();
 }
 
 void audio_manager::request_permission(

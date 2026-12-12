@@ -43,7 +43,7 @@ TEST_CASE("get_permission reports the backend's status", "[audio_manager]") {
       permission_status::authorized, permission_status::denied,
       permission_status::not_determined, permission_status::restricted);
   fake_fixture f;
-  f.backend->permission = status;
+  f.backend->get_permission = status;
 
   REQUIRE(f.manager.get_permission() == status);
 }
@@ -51,7 +51,7 @@ TEST_CASE("get_permission reports the backend's status", "[audio_manager]") {
 TEST_CASE("request_permission forwards the backend's answer",
           "[audio_manager]") {
   fake_fixture f;
-  f.backend->permission = permission_status::not_determined;
+  f.backend->get_permission = permission_status::not_determined;
   std::vector<permission_status> results;
 
   f.manager.request_permission(

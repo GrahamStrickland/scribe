@@ -32,12 +32,12 @@ typedef void (*TCCRequestFuncType)(CFStringRef service, CFDictionaryRef options,
 // Audio Control Methods
 
 /// Starts capturing system audio.
+/// Requires proper permissions and device setup before starting.
 ///
 /// @param error Pointer to `NSError` object that will be set if an error
 /// occurs, most likely from lacking permissions or failure to create audio tap.
 ///
 /// @return `YES` if capture started successfully, `NO` otherwise.
-/// @note Requires proper permissions and device setup before starting.
 - (BOOL)startCapture:(NSError **)error;
 
 /// Stops the current audio capture session.
@@ -85,19 +85,19 @@ typedef void (*TCCRequestFuncType)(CFStringRef service, CFDictionaryRef options,
 - (BOOL)setupAggregateDeviceIfNeeded:(NSError **)error;
 
 /// Cleans up and releases audio resources.
-/// @note Called internally during deallocation or when stopping capture.
+/// Called internally during deallocation or when stopping capture.
 - (void)destroyAudioResources;
 
 /// Starts monitoring for audio device changes.
-/// @note Sets up listeners for device configuration changes.
+/// Sets up listeners for device configuration changes.
 - (void)startDeviceMonitoring;
 
 /// Stops monitoring for audio device changes.
-/// @note Removes device configuration change listeners.
+/// Removes device configuration change listeners.
 - (void)stopDeviceMonitoring;
 
 /// Handles changes in audio device configuration.
-/// @note Called automatically when device changes are detected.
+/// Called automatically when device changes are detected.
 - (void)handleDeviceChange;
 
 // Permission Methods
@@ -115,7 +115,7 @@ typedef void (*TCCRequestFuncType)(CFStringRef service, CFDictionaryRef options,
 // Private TCC (Transparency, Consent, and Control) Methods
 
 /// Intializes the TCC framework for permission handling.
-/// @note This is called internally during initialization.
+/// This is called internally during initialization.
 - (void)initializeTCCFramework;
 
 /// Checks current TCC permission status for a service.

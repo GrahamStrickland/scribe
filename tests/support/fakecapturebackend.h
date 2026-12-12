@@ -1,8 +1,7 @@
-/**
- * @file fakecapturebackend.h
- * @brief Scriptable `capture_backend` for tests that must run without audio
- * hardware or capture permission.
- */
+/// fakecapturebackend.h
+/// Scriptable `capture_backend` for tests that must run without audio
+/// hardware or capture permission.
+
 #ifndef FAKE_CAPTURE_BACKEND_H
 #define FAKE_CAPTURE_BACKEND_H
 
@@ -16,38 +15,36 @@
 
 #include "capturebackend.h"
 
-/**
- * @struct fake_capture_state
- * @brief The script for, and the observations from, a `fake_capture_backend`.
- *
- * The backend is handed to its owner as a `std::unique_ptr`, so a test cannot
- * keep using it directly. The test shares this state with the backend instead,
- * and it stays valid after the backend has been destroyed.
- */
+/// The script for, and the observations from, a `fake_capture_backend`.
+///
+/// The backend is handed to its owner as a `std::unique_ptr`, so a test cannot
+/// keep using it directly. The test shares this state with the backend instead,
+/// and it stays valid after the backend has been destroyed.
 struct fake_capture_state {
-  // --- Script: set these before exercising the code under test. ---
+  /// Returned by `get_permission()`.
+  permission_status get_permission = permission_status::authorized;
 
-  /// Returned by `permission()`.
-  permission_status permission = permission_status::authorized;
   /// If set, `request_permission()` resolves immediately with this value.
   /// Otherwise the request stays pending until `resolve_permission()`.
   std::optional<permission_status> request_result;
+
   bool start_succeeds = true;
   bool stop_succeeds = true;
   std::string start_error = "fake start failure";
   std::string stop_error = "fake stop failure";
 
-  // --- Observations. ---
+  // Observations
 
   int permission_requests = 0;
   int start_calls = 0;
   int stop_calls = 0;
   bool capturing = false;
   bool destroyed = false;
+
   /// Whether capture was still running when the backend was destroyed.
   bool capturing_when_destroyed = false;
 
-  // --- Drive the backend the way the system would. ---
+  // Drive the backend the way the system would.
 
   /// Answer a pending permission request, as the system prompt would.
   /// @return `false` if no request was pending.
@@ -55,7 +52,7 @@ struct fake_capture_state {
     if (!pending_request) {
       return false;
     }
-    permission = result;
+    get_permission = result;
     auto done = std::exchange(pending_request, nullptr);
     done(result);
     return true;
@@ -84,7 +81,7 @@ struct fake_capture_state {
     }
   }
 
-  // --- Owned by the backend; tests should not need to touch these. ---
+  // Owned by the backend; tests should not need to touch these.
 
   std::function<void(permission_status)> pending_request;
   std::function<void(double, uint32_t)> format_callback;
@@ -92,11 +89,8 @@ struct fake_capture_state {
   std::function<void(std::string)> interrupted_callback;
 };
 
-/**
- * @class fake_capture_backend
- * @brief `capture_backend` whose behaviour is scripted by a shared
- * `fake_capture_state`.
- */
+/// `capture_backend` whose behaviour is scripted by a shared
+/// `fake_capture_state`.
 class fake_capture_backend : public capture_backend {
 public:
   explicit fake_capture_backend(std::shared_ptr<fake_capture_state> state)
@@ -114,13 +108,15 @@ public:
     m_state->interrupted_callback = nullptr;
   }
 
-  permission_status permission() override { return m_state->permission; }
+  permission_status get_permission() override {
+    return m_state->get_permission;
+  }
 
   void
   request_permission(std::function<void(permission_status)> done) override {
     ++m_state->permission_requests;
     if (m_state->request_result) {
-      m_state->permission = *m_state->request_result;
+      m_state->get_permission = *m_state->request_result;
       if (done) {
         done(*m_state->request_result);
       }

@@ -70,7 +70,7 @@ TEST_CASE("Default-constructed RecordingController starts idle",
 TEST_CASE("startRecording starts capture when permission is authorized",
           "[recording_controller]") {
   fake_fixture f;
-  f.backend->permission = permission_status::authorized;
+  f.backend->get_permission = permission_status::authorized;
 
   f.controller.startRecording();
 
@@ -87,7 +87,7 @@ TEST_CASE("startRecording reports denied or restricted permission",
   const permission_status status =
       GENERATE(permission_status::denied, permission_status::restricted);
   fake_fixture f;
-  f.backend->permission = status;
+  f.backend->get_permission = status;
 
   f.controller.startRecording();
 
@@ -101,7 +101,7 @@ TEST_CASE("startRecording reports denied or restricted permission",
 TEST_CASE("startRecording waits for an undetermined permission to be granted",
           "[recording_controller]") {
   fake_fixture f;
-  f.backend->permission = permission_status::not_determined;
+  f.backend->get_permission = permission_status::not_determined;
 
   f.controller.startRecording();
 
@@ -121,7 +121,7 @@ TEST_CASE("startRecording waits for an undetermined permission to be granted",
 TEST_CASE("startRecording reports an undetermined permission that is refused",
           "[recording_controller]") {
   fake_fixture f;
-  f.backend->permission = permission_status::not_determined;
+  f.backend->get_permission = permission_status::not_determined;
 
   f.controller.startRecording();
   REQUIRE(f.backend->resolve_permission(permission_status::denied));
@@ -135,7 +135,7 @@ TEST_CASE("startRecording reports an undetermined permission that is refused",
 TEST_CASE("A permission answer after the controller is destroyed is ignored",
           "[recording_controller]") {
   auto backend = std::make_shared<fake_capture_state>();
-  backend->permission = permission_status::not_determined;
+  backend->get_permission = permission_status::not_determined;
   {
     RecordingController controller{
         std::make_unique<fake_capture_backend>(backend)};

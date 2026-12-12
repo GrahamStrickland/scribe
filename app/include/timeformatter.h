@@ -7,10 +7,7 @@
 
 #include "timeformat.h"
 
-/**
- * @class TimeFormatter
- * @brief QML singleton exposing `scribe::format_to_minutes`.
- */
+/// QML singleton exposing `scribe::format_to_minutes`.
 class TimeFormatter : public QObject {
   Q_OBJECT
   QML_ELEMENT
@@ -19,9 +16,9 @@ class TimeFormatter : public QObject {
 public:
   explicit TimeFormatter(QObject *parent = nullptr) : QObject(parent) {}
 
-  /**
-   * @brief Format a duration in milliseconds as "M:SS.mmm".
-   */
+  /// Format a duration in milliseconds as "M:SS.mmm".
+  ///
+  /// Called from QML.
   Q_INVOKABLE static QString toMinutes(qint64 milliseconds) {
     return QString::fromStdString(scribe::format_to_minutes(milliseconds));
   }

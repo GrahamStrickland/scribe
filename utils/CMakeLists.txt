@@ -12,7 +12,7 @@ target_link_libraries(utils PUBLIC ${FOUNDATION_LIBRARY})
 
 # os_log does not write to the terminal, so mirror log messages to stderr for
 # local development. Enabled automatically for Debug builds, or explicitly via
-# -Dscribe_LOG_STDERR=ON.
-option(scribe_LOG_STDERR "Mirror Scribe log output to stderr" OFF)
+# -DSCRIBE_LOG_STDERR=ON.
+option(SCRIBE_LOG_STDERR "Mirror Scribe log output to stderr" OFF)
 target_compile_definitions(utils PRIVATE
-  $<$<OR:$<BOOL:${scribe_LOG_STDERR}>,$<CONFIG:Debug>>:scribe_LOG_STDERR>)
+    $<$<OR:$<BOOL:${SCRIBE_LOG_STDERR}>,$<CONFIG:Debug>>:SCRIBE_LOG_STDERR>)

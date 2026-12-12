@@ -1,3 +1,6 @@
+// Contains the transport bar: seek row with time labels, then file/record, playback, and
+// volume/mute controls.
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -5,8 +8,6 @@ import QtMultimedia
 
 import ScribeUI
 
-// Transport bar: seek row with time labels, then file/record, playback, and
-// volume/mute controls.
 Item {
     id: playbackControl
 

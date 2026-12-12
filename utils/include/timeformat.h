@@ -6,16 +6,14 @@
 
 namespace scribe {
 
-/**
- * @brief Format a duration in milliseconds as "M:SS.mmm".
- *
- * The minutes component is unpadded while the seconds component is zero-padded
- * to two integer digits with three decimal places (e.g. 65000 -> "1:05.000").
- * Negative inputs are clamped to zero.
- *
- * @param milliseconds Duration to format.
- * @return Formatted time string.
- */
+/// Format a duration in milliseconds as "M:SS.mmm".
+///
+/// The minutes component is unpadded while the seconds component is zero-padded
+/// to two integer digits with three decimal places (e.g. 65000 -> "1:05.000").
+/// Negative inputs are clamped to zero.
+///
+/// @param milliseconds Duration to format.
+/// @return Formatted time string.
 inline std::string format_to_minutes(long long milliseconds) {
   if (milliseconds < 0) {
     milliseconds = 0;
