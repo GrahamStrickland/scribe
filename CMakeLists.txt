@@ -14,6 +14,19 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
     set(CMAKE_CXX_FLAGS "-std=c++26 -Wall -Wextra -Werror -Wdocumentation -Wdocumentation-unknown-command")
 endif()
 
+option(ENABLE_CLANG_TIDY "Run clang-tidy during compilation" OFF)
+
+if(ENABLE_CLANG_TIDY)
+    find_program(CLANG_TIDY_EXE NAMES clang-tidy)
+    if(CLANG_TIDY_EXE)
+        set(CMAKE_CXX_CLANG_TIDY "${CLANG_TIDY_EXE}")
+        set(CMAKE_OBJCXX_CLANG_TIDY "${CLANG_TIDY_EXE}")
+        set(CMAKE_OBJC_CLANG_TIDY "${CLANG_TIDY_EXE}")
+    else()
+        message(WARNING "clang-tidy not found")
+    endif()
+endif()
+
 option(SCRIBE_ENABLE_ASAN "Build with AddressSanitizer instrumentation" OFF)
 
 if(SCRIBE_ENABLE_ASAN)

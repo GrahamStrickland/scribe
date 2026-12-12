@@ -1,2 +1,13 @@
 ---
 BasedOnStyle: LLVM
+InsertBraces: true
+IncludeBlocks: Regroup
+IncludeCategories:
+  - Regex: '^<(Q|catch2/)'      # Qt, Catch2
+    Priority: 3
+  - Regex: '^<[A-Za-z]+/'       # Apple frameworks, os/, dispatch/
+    Priority: 3
+  - Regex: '^<'                 # C and C++ standard library
+    Priority: 2
+  - Regex: '^"'                 # project headers
+    Priority: 4

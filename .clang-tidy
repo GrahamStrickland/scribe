@@ -1,0 +1,9 @@
+---
+Checks: >
+  bugprone-*,
+  modernize-use-override,
+  modernize-use-nodiscard,
+  readability-identifier-naming
+CheckOptions:
+  readability-identifier-naming.FunctionCase: lower_case
+WarningsAsErrors: '*'
