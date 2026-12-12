@@ -108,9 +108,7 @@ public:
     m_state->interrupted_callback = nullptr;
   }
 
-  permission_status permission() override {
-    return m_state->permission;
-  }
+  permission_status permission() override { return m_state->permission; }
 
   void
   request_permission(std::function<void(permission_status)> done) override {

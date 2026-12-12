@@ -65,7 +65,8 @@ core_audio_capture_backend::~core_audio_capture_backend() {
 }
 
 permission_status core_audio_capture_backend::permission() {
-  return static_cast<permission_status>([pimpl->captureManager permissionStatus]);
+  return static_cast<permission_status>(
+      [pimpl->captureManager permissionStatus]);
 }
 
 void core_audio_capture_backend::request_permission(
