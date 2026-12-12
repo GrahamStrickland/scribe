@@ -34,8 +34,8 @@ jobs:
     steps:
     - uses: actions/checkout@v6
 
-    - name: Install clang-tidy
-      run: brew install clang-tidy
+    - name: Install LLVM
+      run: brew install llvm
 
     - name: Install Qt
       uses: jurplel/install-qt-action@v4
@@ -48,7 +48,7 @@ jobs:
         cache: true
 
     - name: Configure CMake
-      run: cmake -B ${{github.workspace}}/build -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}} -DCMAKE_PREFIX_PATH=$QT_ROOT_DIR -DENABLE_CLANG_TIDY=on
+      run: cmake -B ${{github.workspace}}/build -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}} -DCMAKE_PREFIX_PATH=$QT_ROOT_DIR -DCMAKE_CXX_CLANG_TIDY="$(brew --prefix llvm)/bin/clang-tidy" -DENABLE_CLANG_TIDY=on
 
     - name: Build
       run: cmake --build ${{github.workspace}}/build --config ${{env.BUILD_TYPE}}
