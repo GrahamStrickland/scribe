@@ -40,7 +40,7 @@ public:
   /// Retrieves the current audio-capture permission state.
   ///
   /// @return The current `permission_status`.
-  permission_status get_permission();
+  permission_status permission();
 
   /// Requests audio-capture permission asynchronously.
   /// The callback is always delivered on the main thread, so callers may update

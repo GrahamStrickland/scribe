@@ -64,8 +64,8 @@ core_audio_capture_backend::~core_audio_capture_backend() {
   delete pimpl;
 }
 
-permission_status core_audio_capture_backend::get_permission() {
-  return static_cast<permission_status>([pimpl->captureManager getPermission]);
+permission_status core_audio_capture_backend::permission() {
+  return static_cast<permission_status>([pimpl->captureManager permissionStatus]);
 }
 
 void core_audio_capture_backend::request_permission(

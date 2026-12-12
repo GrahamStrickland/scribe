@@ -26,7 +26,7 @@ void RecordingController::startRecording() {
     return;
   }
 
-  const permission_status status = m_audioManager.get_permission();
+  const permission_status status = m_audioManager.permission();
   if (status == permission_status::authorized) {
     beginCapture();
     return;

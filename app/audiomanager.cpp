@@ -33,8 +33,8 @@ audio_manager::~audio_manager() {
   delete m_audio_engine;
 }
 
-permission_status audio_manager::get_permission() {
-  return m_backend->get_permission();
+permission_status audio_manager::permission() {
+  return m_backend->permission();
 }
 
 void audio_manager::request_permission(

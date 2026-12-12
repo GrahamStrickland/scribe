@@ -11,7 +11,7 @@ class core_audio_capture_backend : public capture_backend {
 public:
   core_audio_capture_backend();
 
-  permission_status get_permission() override;
+  permission_status permission() override;
   void request_permission(std::function<void(permission_status)> done) override;
   bool start(std::string &error) override;
   bool stop(std::string &error) override;

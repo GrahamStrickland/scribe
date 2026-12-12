@@ -15,7 +15,7 @@ public:
   /// Retrieves the current audio-capture permission state.
   ///
   /// @return The current `permission_status`.
-  virtual permission_status get_permission() = 0;
+  virtual permission_status permission() = 0;
 
   /// Request audio-capture permission asynchronously.
   /// The callback is always delivered on the main thread, so callers may update

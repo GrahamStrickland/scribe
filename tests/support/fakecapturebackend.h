@@ -22,7 +22,7 @@
 /// and it stays valid after the backend has been destroyed.
 struct fake_capture_state {
   /// Returned by `get_permission()`.
-  permission_status get_permission = permission_status::authorized;
+  permission_status permission = permission_status::authorized;
 
   /// If set, `request_permission()` resolves immediately with this value.
   /// Otherwise the request stays pending until `resolve_permission()`.
@@ -52,7 +52,7 @@ struct fake_capture_state {
     if (!pending_request) {
       return false;
     }
-    get_permission = result;
+    permission = result;
     auto done = std::exchange(pending_request, nullptr);
     done(result);
     return true;
@@ -108,15 +108,15 @@ public:
     m_state->interrupted_callback = nullptr;
   }
 
-  permission_status get_permission() override {
-    return m_state->get_permission;
+  permission_status permission() override {
+    return m_state->permission;
   }
 
   void
   request_permission(std::function<void(permission_status)> done) override {
     ++m_state->permission_requests;
     if (m_state->request_result) {
-      m_state->get_permission = *m_state->request_result;
+      m_state->permission = *m_state->request_result;
       if (done) {
         done(*m_state->request_result);
       }
