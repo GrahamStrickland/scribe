@@ -54,161 +54,153 @@ Item {
         icon.color: palette.buttonText
     }
 
-    Frame {
+    ColumnLayout {
         anchors.fill: parent
-        padding: 32
-        topPadding: 28
-        background: Rectangle {
-            color: "transparent"
-            radius: 0
+        anchors.margins: 32
+        anchors.topMargin: 28
+        spacing: 16
+
+        PlaybackSeekControl {
+            Layout.fillWidth: true
+            mediaPlayer: playbackControl.mediaPlayer
+            enabled: playbackControl.playbackEnabled
         }
 
-        ColumnLayout {
-            anchors.fill: parent
-            spacing: 16
+        Item {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            implicitHeight: 40
 
-            PlaybackSeekControl {
-                Layout.fillWidth: true
-                mediaPlayer: playbackControl.mediaPlayer
+            RowLayout {
+                anchors.left: parent.left
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 12
+
+                TransportButton {
+                    icon.source: "../images/folder-open.svg"
+                    enabled: !playbackControl.recorder.recording
+                    ToolTip.visible: hovered
+                    ToolTip.text: qsTr("Open")
+                    onClicked: playbackControl.openRequested()
+                }
+
+                TransportButton {
+                    icon.source: playbackControl.recorder.recording ? "../images/circle-stop-solid-full.svg" : "../images/dot-circle.svg"
+                    ToolTip.visible: hovered
+                    ToolTip.text: playbackControl.recorder.recording ? qsTr("Stop Recording") : qsTr("Record")
+                    onClicked: playbackControl.recorder.toggleRecording()
+                }
+            }
+
+            RowLayout {
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 16
+                enabled: playbackControl.playbackEnabled
+
+                TransportButton {
+                    icon.source: "../images/backward-step-solid-full.svg"
+                    ToolTip.visible: hovered
+                    ToolTip.text: qsTr("Rewind to start")
+                    onClicked: playbackControl.rewindToStart()
+                }
+
+                TransportButton {
+                    icon.source: "../images/backward-solid-full.svg"
+                    ToolTip.visible: hovered
+                    ToolTip.text: qsTr("Back 10s")
+                    onClicked: playbackControl.skipBy(-10000)
+                }
+
+                TransportButton {
+                    readonly property bool playing: playbackControl.mediaPlayer.playbackState === MediaPlayer.PlayingState
+                    icon.source: playing ? "../images/circle-pause-solid-full.svg" : "../images/circle-play-solid-full.svg"
+                    ToolTip.visible: hovered
+                    ToolTip.text: playing ? qsTr("Pause") : qsTr("Play")
+                    onClicked: playing ? playbackControl.mediaPlayer.pause() : playbackControl.mediaPlayer.play()
+                }
+
+                TransportButton {
+                    enabled: !playbackControl.recorder.recording
+                    icon.source: "../images/circle-stop-solid-full.svg"
+                    ToolTip.visible: hovered
+                    ToolTip.text: qsTr("Stop")
+                    onClicked: playbackControl.stop()
+                }
+
+                TransportButton {
+                    icon.source: "../images/forward-solid-full.svg"
+                    ToolTip.visible: hovered
+                    ToolTip.text: qsTr("Forward 10s")
+                    onClicked: playbackControl.skipBy(10000)
+                }
+
+                TransportButton {
+                    icon.source: "../images/forward-step-solid-full.svg"
+                    ToolTip.visible: hovered
+                    ToolTip.text: qsTr("Fast-forward to end")
+                    onClicked: playbackControl.fastForwardToEnd()
+                }
+            }
+
+            // Shortcuts section
+            Shortcut {
+                sequences: [StandardKey.Open, "Ctrl+O"]
+                onActivated: playbackControl.openRequested()
+            }
+
+            Shortcut {
+                sequences: ["Media Record", "R"]
+                onActivated: playbackControl.recorder.toggleRecording()
+            }
+
+            Shortcut {
+                sequences: ["Home", "Ctrl+Left", "Media Previous"]
+                onActivated: playbackControl.rewindToStart()
                 enabled: playbackControl.playbackEnabled
             }
 
-            Item {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                implicitHeight: 40
+            Shortcut {
+                sequences: ["Left", "Audio Rewind"]
+                onActivated: playbackControl.skipBy(-10000)
+                enabled: playbackControl.playbackEnabled
+            }
 
-                RowLayout {
-                    anchors.left: parent.left
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 12
+            Shortcut {
+                readonly property bool playing: playbackControl.mediaPlayer.playbackState === MediaPlayer.PlayingState
+                sequences: ["Space", "Media Toggle Play Pause", "Media Play", "Media Pause"]
+                onActivated: playing ? playbackControl.mediaPlayer.pause() : playbackControl.mediaPlayer.play()
+                enabled: playbackControl.playbackEnabled
+            }
 
-                    TransportButton {
-                        icon.source: "../images/folder-open.svg"
-                        enabled: !playbackControl.recorder.recording
-                        ToolTip.visible: hovered
-                        ToolTip.text: qsTr("Open")
-                        onClicked: playbackControl.openRequested()
-                    }
+            Shortcut {
+                sequences: ["Return", "Media Stop", "Ctrl+."]
+                onActivated: playbackControl.stop()
+            }
 
-                    TransportButton {
-                        icon.source: playbackControl.recorder.recording ? "../images/circle-stop-solid-full.svg" : "../images/dot-circle.svg"
-                        ToolTip.visible: hovered
-                        ToolTip.text: playbackControl.recorder.recording ? qsTr("Stop Recording") : qsTr("Record")
-                        onClicked: playbackControl.recorder.toggleRecording()
-                    }
-                }
+            Shortcut {
+                sequences: ["Right", "Audio Forward"]
+                onActivated: playbackControl.skipBy(10000)
+                enabled: playbackControl.playbackEnabled
+            }
 
-                RowLayout {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 16
-                    enabled: playbackControl.playbackEnabled
+            Shortcut {
+                sequences: ["End", "Ctrl+Right", "Media Next"]
+                onActivated: playbackControl.fastForwardToEnd()
+                enabled: playbackControl.playbackEnabled
+            }
 
-                    TransportButton {
-                        icon.source: "../images/backward-step-solid-full.svg"
-                        ToolTip.visible: hovered
-                        ToolTip.text: qsTr("Rewind to start")
-                        onClicked: playbackControl.rewindToStart()
-                    }
+            Shortcut {
+                sequences: ["M", "Media Mute"]
+                onActivated: audioControl.toggleMute()
+                enabled: playbackControl.playbackEnabled
+            }
 
-                    TransportButton {
-                        icon.source: "../images/backward-solid-full.svg"
-                        ToolTip.visible: hovered
-                        ToolTip.text: qsTr("Back 10s")
-                        onClicked: playbackControl.skipBy(-10000)
-                    }
-
-                    TransportButton {
-                        readonly property bool playing: playbackControl.mediaPlayer.playbackState === MediaPlayer.PlayingState
-                        icon.source: playing ? "../images/circle-pause-solid-full.svg" : "../images/circle-play-solid-full.svg"
-                        ToolTip.visible: hovered
-                        ToolTip.text: playing ? qsTr("Pause") : qsTr("Play")
-                        onClicked: playing ? playbackControl.mediaPlayer.pause() : playbackControl.mediaPlayer.play()
-                    }
-
-                    TransportButton {
-                        enabled: !playbackControl.recorder.recording
-                        icon.source: "../images/circle-stop-solid-full.svg"
-                        ToolTip.visible: hovered
-                        ToolTip.text: qsTr("Stop")
-                        onClicked: playbackControl.stop()
-                    }
-
-                    TransportButton {
-                        icon.source: "../images/forward-solid-full.svg"
-                        ToolTip.visible: hovered
-                        ToolTip.text: qsTr("Forward 10s")
-                        onClicked: playbackControl.skipBy(10000)
-                    }
-
-                    TransportButton {
-                        icon.source: "../images/forward-step-solid-full.svg"
-                        ToolTip.visible: hovered
-                        ToolTip.text: qsTr("Fast-forward to end")
-                        onClicked: playbackControl.fastForwardToEnd()
-                    }
-                }
-
-                // Shortcuts section
-                Shortcut {
-                    sequences: [StandardKey.Open, "Ctrl+O"]
-                    onActivated: playbackControl.openRequested()
-                }
-
-                Shortcut {
-                    sequences: ["Media Record", "R"]
-                    onActivated: playbackControl.recorder.toggleRecording()
-                }
-
-                Shortcut {
-                    sequences: ["Home", "Ctrl+Left", "Media Previous"]
-                    onActivated: playbackControl.rewindToStart()
-                    enabled: playbackControl.playbackEnabled
-                }
-
-                Shortcut {
-                    sequences: ["Left", "Audio Rewind"]
-                    onActivated: playbackControl.skipBy(-10000)
-                    enabled: playbackControl.playbackEnabled
-                }
-
-                Shortcut {
-                    readonly property bool playing: playbackControl.mediaPlayer.playbackState === MediaPlayer.PlayingState
-                    sequences: ["Space", "Media Toggle Play Pause", "Media Play", "Media Pause"]
-                    onActivated: playing ? playbackControl.mediaPlayer.pause() : playbackControl.mediaPlayer.play()
-                    enabled: playbackControl.playbackEnabled
-                }
-
-                Shortcut {
-                    sequences: ["Return", "Media Stop", "Ctrl+."]
-                    onActivated: playbackControl.stop()
-                }
-
-                Shortcut {
-                    sequences: ["Right", "Audio Forward"]
-                    onActivated: playbackControl.skipBy(10000)
-                    enabled: playbackControl.playbackEnabled
-                }
-
-                Shortcut {
-                    sequences: ["End", "Ctrl+Right", "Media Next"]
-                    onActivated: playbackControl.fastForwardToEnd()
-                    enabled: playbackControl.playbackEnabled
-                }
-
-                Shortcut {
-                    sequences: ["M", "Media Mute"]
-                    onActivated: audioControl.toggleMute()
-                    enabled: playbackControl.playbackEnabled
-                }
-
-                AudioControl {
-                    id: audioControl
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    enabled: !playbackControl.recorder.recording
-                }
+            AudioControl {
+                id: audioControl
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                enabled: !playbackControl.recorder.recording
             }
         }
     }
