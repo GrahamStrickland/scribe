@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.0.23] - 2026-12-15
 
+### Fixed
+
+- All `clang-tidy` warnings in user code
+
 ### Removed
 
 - Border of `PlaybackControl` frame 
