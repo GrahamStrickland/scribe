@@ -13,7 +13,7 @@
 // Constants for audio format
 static const UInt32 kPreferredBufferSize =
     4096; // Added preferred buffer size (samples)
-static const UInt32 kBaseDrainBufferSize = 8192;
+static const std::size_t kBaseDrainBufferSize = 8192;
 
 // Constants for device monitoring
 static const UInt32 kDeviceChangeScope = kAudioObjectPropertyScopeGlobal;
@@ -174,8 +174,9 @@ static AudioCaptureManager *sharedInstance = nil;
   _ctx->malformed.store(0, std::memory_order_release);
 
   // Set up IO proc for the aggregate device instead of tap
-  OSStatus status = AudioDeviceCreateIOProcID(
-      _aggregateDeviceID, HandleAudioDeviceIOProc, _ctx.get(), &_deviceProcID);
+  OSStatus status =
+      AudioDeviceCreateIOProcID(_aggregateDeviceID, handle_audio_device_io_proc,
+                                _ctx.get(), &_deviceProcID);
 
   if (status != noErr) {
     _ctx->capturing.store(false, std::memory_order_release);
@@ -304,11 +305,11 @@ static AudioCaptureManager *sharedInstance = nil;
   [previousCallback release];
 }
 
-static OSStatus HandleAudioDeviceIOProc(AudioDeviceID, const AudioTimeStamp *,
-                                        const AudioBufferList *in,
-                                        const AudioTimeStamp *,
-                                        AudioBufferList *,
-                                        const AudioTimeStamp *, void *client) {
+static OSStatus
+handle_audio_device_io_proc(AudioDeviceID, const AudioTimeStamp *,
+                            const AudioBufferList *in, const AudioTimeStamp *,
+                            AudioBufferList *, const AudioTimeStamp *,
+                            void *client) {
   // The HAL ignores the return value (AudioHardware.h: "should always be 0").
   // Failures are reported through the counters in the context.
   capture_write_input(*static_cast<capture_context *>(client), in);
@@ -491,8 +492,9 @@ static OSStatus HandleAudioDeviceIOProc(AudioDeviceID, const AudioTimeStamp *,
       .mElement = kAudioObjectPropertyElementMain};
 
   UInt32 dataSize = sizeof(CFStringRef);
-  status = AudioObjectGetPropertyData(outputDeviceID, &uidPropertyAddress, 0,
-                                      NULL, &dataSize, &outputUID);
+  status = AudioObjectGetPropertyData(
+      outputDeviceID, &uidPropertyAddress, 0, NULL, &dataSize,
+      &outputUID); // NOLINT(bugprone-multi-level-implicit-pointer-conversion)
 
   if (status != noErr) {
     if (error) {
