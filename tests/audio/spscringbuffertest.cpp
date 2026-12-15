@@ -273,7 +273,8 @@ TEST_CASE("SPSC ring buffer write then read returns the same samples",
     std::vector<float> buf(chunk);
     auto drain = [&]() {
       std::size_t n = ring.read(buf.data(), buf.size());
-      samples_read.insert(samples_read.end(), buf.begin(), buf.begin() + n);
+      samples_read.insert(samples_read.end(), buf.begin(),
+                          buf.begin() + static_cast<std::ptrdiff_t>(n));
       return n;
     };
     while (true) {

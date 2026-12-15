@@ -7,6 +7,8 @@
 
 #include "timeformat.h"
 
+// NOLINTBEGIN(readability-identifier-naming)
+
 /// QML singleton exposing `scribe::format_to_minutes`.
 class TimeFormatter : public QObject {
   Q_OBJECT
@@ -23,5 +25,7 @@ public:
     return QString::fromStdString(scribe::format_to_minutes(milliseconds));
   }
 };
+
+// NOLINTEND(readability-identifier-naming)
 
 #endif // TIMEFORMATTER_H

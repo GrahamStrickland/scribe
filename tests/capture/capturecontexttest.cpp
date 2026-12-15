@@ -10,7 +10,8 @@
 #include "capturecontext.h"
 
 namespace {
-constexpr std::size_t ring_size = 1 << 18;
+// 1 << 18 ~= 2.7 s at 48 kHz stereo
+constexpr std::size_t ring_size = 262144;
 
 // An AudioBufferList with room for `count` buffers. The struct declares a
 // single trailing AudioBuffer, so larger lists need their own storage.
@@ -56,7 +57,8 @@ struct capture_fixture {
     std::vector<float> out;
     std::vector<float> buf(4096);
     while (std::size_t n = ring().read(buf.data(), buf.size())) {
-      out.insert(out.end(), buf.begin(), buf.begin() + n);
+      out.insert(out.end(), buf.begin(),
+                 buf.begin() + static_cast<std::ptrdiff_t>(n));
     }
     return out;
   }
@@ -397,7 +399,8 @@ TEST_CASE("capture_write_input keeps frames intact with a concurrent reader",
     std::vector<float> buf(333);
     while (true) {
       std::size_t n = fx.ring().read(buf.data(), buf.size());
-      received.insert(received.end(), buf.begin(), buf.begin() + n);
+      received.insert(received.end(), buf.begin(),
+                      buf.begin() + static_cast<std::ptrdiff_t>(n));
       if (n == 0) {
         if (done.load(std::memory_order_acquire) &&
             fx.ring().finished_reading()) {

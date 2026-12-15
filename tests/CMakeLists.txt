@@ -7,8 +7,10 @@ FetchContent_Declare(
   GIT_TAG        6ee0826dcae55ed1e06b2c5701981221e979e1e6 # v3.15.0
   FIND_PACKAGE_ARGS
 )
-
+set(_scribe_cxx_clang_tidy "${CMAKE_CXX_CLANG_TIDY}")
+unset(CMAKE_CXX_CLANG_TIDY)
 FetchContent_MakeAvailable(Catch2)
+set(CMAKE_CXX_CLANG_TIDY "${_scribe_cxx_clang_tidy}")
 list(APPEND CMAKE_MODULE_PATH ${catch2_SOURCE_DIR}/extras)
 include(Catch)
 

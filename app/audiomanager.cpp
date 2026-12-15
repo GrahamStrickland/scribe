@@ -1,3 +1,4 @@
+#include <iostream>
 #include <memory>
 #include <string>
 
@@ -20,17 +21,6 @@ audio_manager::audio_manager(std::unique_ptr<capture_backend> backend) {
   m_audio_engine = new audio::audio_engine(3600.0);
   m_backend = std::move(backend);
   connect_backend();
-}
-
-audio_manager::~audio_manager() {
-  std::string error;
-  if (!m_backend->stop(error)) {
-    scribe_log("audio_manager", error, OS_LOG_TYPE_ERROR);
-  }
-
-  m_backend = nullptr;
-
-  delete m_audio_engine;
 }
 
 permission_status audio_manager::permission() {
@@ -99,4 +89,19 @@ void audio_manager::connect_backend() {
     m_audio_engine->capture_audio_data(samples.data(), samples.size_bytes());
   });
   m_backend->on_interrupted([](std::string) {});
+}
+
+audio_manager::~audio_manager() {
+  std::string error;
+  if (!m_backend->stop(error)) {
+    try {
+      scribe_log("audio_manager", error, OS_LOG_TYPE_ERROR);
+    } catch (...) {
+      std::cerr << "audio_manager:" << error << ", unable to log error";
+    }
+  }
+
+  m_backend = nullptr;
+
+  delete m_audio_engine;
 }

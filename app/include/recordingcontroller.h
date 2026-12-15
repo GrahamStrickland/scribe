@@ -11,6 +11,8 @@
 
 #include "audiomanager.h"
 
+// NOLINTBEGIN(readability-identifier-naming)
+
 /// Exposes system-audio recording to QML.
 ///
 /// Owns an `audio_manager` and drives the record -> stop -> save flow: checking
@@ -30,7 +32,7 @@ public:
                       QObject *parent = nullptr);
 
   /// Whether system audio is currently being captured.
-  bool isRecording() const;
+  [[nodiscard]] bool isRecording() const;
 
   /// Starts recording if idle, otherwise stops it.
   ///
@@ -82,5 +84,6 @@ private:
   audio_manager m_audioManager;
   bool m_recording = false;
 };
+// NOLINTEND(readability-identifier-naming)
 
 #endif // RECORDINGCONTROLLER_H

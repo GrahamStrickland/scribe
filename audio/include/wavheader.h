@@ -16,7 +16,7 @@ struct wav_header {
   uint32_t sub_chunk1_size = 16;
   uint16_t audio_format = 3; // Value 3 specifies IEEE Floating Point PCM
   uint16_t num_channels = 1; // Mono
-  uint32_t sample_rate = 22050.0;
+  uint32_t sample_rate = 22050;
   uint32_t byte_rate = 0; // sample_rate * num_channels * (bits_per_sample / 8)
   uint16_t block_align = 0;      // num_channels * (bits_per_sample / 8)
   uint16_t bits_per_sample = 32; // 32 bits for float layout

@@ -57,12 +57,12 @@ bool audio_engine::export_audio_data_to_wav(const std::string &filename,
       static_cast<uint32_t>(m_pcm_buffer.size() * sizeof(float));
   wav_header header;
   header.num_channels = m_num_channels;
-  header.sample_rate = m_sample_rate;
+  header.sample_rate = static_cast<uint32_t>(m_sample_rate);
   header.bits_per_sample = 32;
   header.audio_format = 3; // Critical flag for 32-bit floating point audio
 
   header.block_align = m_num_channels * (header.bits_per_sample / 8);
-  header.byte_rate = m_sample_rate * header.block_align;
+  header.byte_rate = static_cast<uint32_t>(m_sample_rate) * header.block_align;
   header.sub_chunk2_size = data_byte_size;
   header.chunk_size =
       36 + data_byte_size; // Header overhead (36) + data payload

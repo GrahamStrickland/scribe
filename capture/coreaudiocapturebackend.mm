@@ -51,8 +51,14 @@ core_audio_capture_backend::~core_audio_capture_backend() {
   NSError *nsError = nil;
   const bool success = [pimpl->captureManager stopCapture:&nsError];
   if (!success) {
-    scribe_log("core_audio_capture_backend", describe_error(nsError),
-               OS_LOG_TYPE_ERROR);
+    try {
+      scribe_log("core_audio_capture_backend", describe_error(nsError),
+                 OS_LOG_TYPE_ERROR);
+    } catch (...) {
+      os_log_error(OS_LOG_DEFAULT,
+                   "core_audio_capture_backend: stopCapture failed and the "
+                   "error could not be logged");
+    }
   }
 
   // Detach the blocks so the manager cannot call into `pimpl` once it is

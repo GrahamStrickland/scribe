@@ -28,7 +28,7 @@ public:
 
   /// Returns free slots, as seen by the producer. Only grows between this call
   /// and the producer's next write, so the result is safe to act on.
-  std::size_t write_available() const {
+  [[nodiscard]] std::size_t write_available() const {
     const std::size_t w = m_write_idx.load(std::memory_order_relaxed);
     const std::size_t r = m_read_idx.load(std::memory_order_acquire);
 

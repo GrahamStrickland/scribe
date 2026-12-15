@@ -1,9 +1,11 @@
 ---
 Checks: >
   bugprone-*,
+  -bugprone-easily-swappable-parameters,
   modernize-use-override,
   modernize-use-nodiscard,
   readability-identifier-naming
 CheckOptions:
   readability-identifier-naming.FunctionCase: lower_case
+HeaderFilterRegex: '.*/scribe/(app|audio|capture|utils)/.*'
 WarningsAsErrors: '*'

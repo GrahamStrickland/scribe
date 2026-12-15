@@ -20,7 +20,8 @@ inline std::string format_to_minutes(long long milliseconds) {
   }
 
   const long long minutes = milliseconds / 60000;
-  const double seconds = (milliseconds - minutes * 60000) / 1000.0;
+  const double seconds =
+      static_cast<double>(milliseconds - minutes * 60000) / 1000.0;
 
   char buffer[32];
   std::snprintf(buffer, sizeof(buffer), "%lld:%06.3f", minutes, seconds);

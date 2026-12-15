@@ -17,8 +17,9 @@ bool is_valid_status(int status) {
   case 1:
   case 2:
     return true;
+  default:
+    return false;
   }
-  return false;
 }
 
 // Incremented by CallbackSentinel's dealloc so tests can observe exactly when
@@ -406,7 +407,7 @@ TEST_CASE("AudioCaptureManager delivers recorded audio, and each recording "
       // couple of I/O callbacks' worth of frames, and no more than the take
       // could have produced at up to 192 kHz.
       const std::size_t frames = t.samples / t.channels;
-      REQUIRE(frames >= 2 * 4096);
+      REQUIRE(frames >= static_cast<std::size_t>(2 * 4096));
       REQUIRE(frames <=
               static_cast<std::size_t>(192000 * (take_seconds + 0.5)));
     }

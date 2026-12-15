@@ -46,7 +46,7 @@ public:
   void clear();
 
   /// Convenience function for testing.
-  std::size_t size_captured() const;
+  [[nodiscard]] std::size_t size_captured() const;
 
 private:
   double m_total_seconds;

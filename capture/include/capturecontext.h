@@ -12,7 +12,7 @@
 /// Context structure for the I/O proc of `capture_backend`.
 struct capture_context {
   // 1 << 18 ~= 2.7 s at 48 kHz stereo
-  using ring_type = spsc_ring_buffer<float, 1 << 18>;
+  using ring_type = spsc_ring_buffer<float, 262144>;
 
   /// Single-producer, single-consumer, lock-free ring buffer for
   /// writing/reading audio data from separate threads without waiting.
