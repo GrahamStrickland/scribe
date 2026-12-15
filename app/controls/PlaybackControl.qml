@@ -58,6 +58,10 @@ Item {
         anchors.fill: parent
         padding: 32
         topPadding: 28
+        background: Rectangle {
+            color: "transparent"
+            radius: 0
+        }
 
         ColumnLayout {
             anchors.fill: parent
