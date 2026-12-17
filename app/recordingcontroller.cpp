@@ -93,7 +93,7 @@ void RecordingController::beginCapture() {
   }
 
   scribe::log("RecordingController",
-             "Audio capture authorized - starting recording");
+              "Audio capture authorized - starting recording");
   m_recording = true;
   emit recordingChanged();
 }

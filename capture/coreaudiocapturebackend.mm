@@ -54,7 +54,7 @@ core_audio_capture_backend::~core_audio_capture_backend() {
   if (!success) {
     try {
       scribe::log("core_audio_capture_backend", describe_error(nsError),
-                 OS_LOG_TYPE_ERROR);
+                  OS_LOG_TYPE_ERROR);
     } catch (...) {
       os_log_error(OS_LOG_DEFAULT,
                    "core_audio_capture_backend: stopCapture failed and the "

@@ -45,6 +45,6 @@ namespace scribe {
 ///   scribe::log("AudioCapture", "Failed to initialize device",
 ///              OS_LOG_TYPE_ERROR);
 void log(const std::string &component, const std::string &message,
-                os_log_type_t type = OS_LOG_TYPE_DEFAULT);
+         os_log_type_t type = OS_LOG_TYPE_DEFAULT);
 } // end namespace scribe
 #endif // LOG_UTIL_H

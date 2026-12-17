@@ -23,9 +23,11 @@ struct signal_spy {
   std::vector<QString> errors;
 
   explicit signal_spy(scribe::RecordingController &controller) {
-    QObject::connect(&controller, &scribe::RecordingController::recordingChanged,
+    QObject::connect(&controller,
+                     &scribe::RecordingController::recordingChanged,
                      [this] { ++recordingChanges; });
-    QObject::connect(&controller, &scribe::RecordingController::permissionDenied,
+    QObject::connect(&controller,
+                     &scribe::RecordingController::permissionDenied,
                      [this] { ++permissionDenials; });
     QObject::connect(&controller, &scribe::RecordingController::saveRequested,
                      [this] { ++saveRequests; });
@@ -83,8 +85,8 @@ TEST_CASE("startRecording starts capture when permission is authorized",
 
 TEST_CASE("startRecording reports denied or restricted permission",
           "[recording_controller]") {
-  const scribe::permission_status status =
-      GENERATE(scribe::permission_status::denied, scribe::permission_status::restricted);
+  const scribe::permission_status status = GENERATE(
+      scribe::permission_status::denied, scribe::permission_status::restricted);
   fake_fixture f;
   f.backend->permission = status;
 

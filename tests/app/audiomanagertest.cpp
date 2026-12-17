@@ -17,7 +17,8 @@ namespace {
 struct fake_fixture {
   std::shared_ptr<fake_capture_state> backend =
       std::make_shared<fake_capture_state>();
-  scribe::audio_manager manager{std::make_unique<fake_capture_backend>(backend)};
+  scribe::audio_manager manager{
+      std::make_unique<fake_capture_backend>(backend)};
 };
 
 bool is_valid_permission_status(scribe::permission_status status) {
@@ -41,7 +42,8 @@ bool is_valid_permission_status(scribe::permission_status status) {
 TEST_CASE("permission reports the backend's status", "[audio_manager]") {
   const scribe::permission_status status = GENERATE(
       scribe::permission_status::authorized, scribe::permission_status::denied,
-      scribe::permission_status::not_determined, scribe::permission_status::restricted);
+      scribe::permission_status::not_determined,
+      scribe::permission_status::restricted);
   fake_fixture f;
   f.backend->permission = status;
 
@@ -236,7 +238,8 @@ TEST_CASE("Destroying audio_manager while capturing stops the backend first",
           "[audio_manager]") {
   auto backend = std::make_shared<fake_capture_state>();
   {
-    scribe::audio_manager manager{std::make_unique<fake_capture_backend>(backend)};
+    scribe::audio_manager manager{
+        std::make_unique<fake_capture_backend>(backend)};
     REQUIRE(manager.start_capture());
   }
 

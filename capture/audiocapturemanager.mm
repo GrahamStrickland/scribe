@@ -91,15 +91,15 @@ static AudioCaptureManager *sharedInstance = nil;
       NSError *error = nil;
       if (![self setupAudioTapIfNeeded:&error]) {
         scribe::log("AudioCaptureManager",
-                   std::string("Failed to setup audio tap: ") +
-                       std::string([error.localizedDescription UTF8String]),
-                   OS_LOG_TYPE_ERROR);
+                    std::string("Failed to setup audio tap: ") +
+                        std::string([error.localizedDescription UTF8String]),
+                    OS_LOG_TYPE_ERROR);
       }
       if (![self setupAggregateDeviceIfNeeded:&error]) {
         scribe::log("AudioCaptureManager",
-                   std::string("Failed to setup aggregate device: ") +
-                       std::string([error.localizedDescription UTF8String]),
-                   OS_LOG_TYPE_ERROR);
+                    std::string("Failed to setup aggregate device: ") +
+                        std::string([error.localizedDescription UTF8String]),
+                    OS_LOG_TYPE_ERROR);
       }
       [self startDeviceMonitoring];
     }
@@ -162,9 +162,9 @@ static AudioCaptureManager *sharedInstance = nil;
 
   // Log device IDs for debugging
   scribe::log("AudioCaptureManager", "Using aggregate device ID: " +
-                                        std::to_string(_aggregateDeviceID));
+                                         std::to_string(_aggregateDeviceID));
   scribe::log("AudioCaptureManager",
-             "Tap object ID: " + std::to_string(_tapObjectID));
+              "Tap object ID: " + std::to_string(_tapObjectID));
 
   _ctx->channels = _sourceFormat.mChannelsPerFrame;
   _ctx->interleaved =
@@ -436,11 +436,11 @@ handle_audio_device_io_proc(AudioDeviceID, const AudioTimeStamp *,
 
   _sourceFormat = tapFormat;
   scribe::log("AudioCaptureManager",
-             "Tap format: " + std::to_string(tapFormat.mSampleRate) + " Hz, " +
-                 std::to_string(tapFormat.mChannelsPerFrame) + " channels, " +
-                 ((tapFormat.mFormatFlags & kAudioFormatFlagIsNonInterleaved)
-                      ? "non-interleaved"
-                      : "interleaved"));
+              "Tap format: " + std::to_string(tapFormat.mSampleRate) + " Hz, " +
+                  std::to_string(tapFormat.mChannelsPerFrame) + " channels, " +
+                  ((tapFormat.mFormatFlags & kAudioFormatFlagIsNonInterleaved)
+                       ? "non-interleaved"
+                       : "interleaved"));
 
   scribe::log("AudioCaptureManager", "Audio tap setup successfully");
 
@@ -482,7 +482,7 @@ handle_audio_device_io_proc(AudioDeviceID, const AudioTimeStamp *,
   }
 
   scribe::log("AudioCaptureManager",
-             "Got output device ID: " + std::to_string(outputDeviceID));
+              "Got output device ID: " + std::to_string(outputDeviceID));
 
   // Get device UIDs
   CFStringRef outputUID;
@@ -509,8 +509,8 @@ handle_audio_device_io_proc(AudioDeviceID, const AudioTimeStamp *,
   }
 
   scribe::log("AudioCaptureManager",
-             "Got output device UID: " +
-                 std::string([(__bridge NSString *)outputUID UTF8String]));
+              "Got output device UID: " +
+                  std::string([(__bridge NSString *)outputUID UTF8String]));
 
   // Get sample rates for both devices
   Float64 outputSampleRate;
@@ -538,12 +538,12 @@ handle_audio_device_io_proc(AudioDeviceID, const AudioTimeStamp *,
   }
 
   scribe::log("AudioCaptureManager",
-             "Output device sample rate: " + std::to_string(outputSampleRate));
+              "Output device sample rate: " + std::to_string(outputSampleRate));
 
   NSUUID *aggregateUID = [NSUUID UUID];
   scribe::log("AudioCaptureManager",
-             "Created aggregate device UUID: " +
-                 std::string([[aggregateUID UUIDString] UTF8String]));
+              "Created aggregate device UUID: " +
+                  std::string([[aggregateUID UUIDString] UTF8String]));
 
   NSDictionary *description = @{
     @(kAudioAggregateDeviceUIDKey) : [aggregateUID UUIDString],
@@ -595,7 +595,7 @@ handle_audio_device_io_proc(AudioDeviceID, const AudioTimeStamp *,
 
   if (status == noErr) {
     scribe::log("AudioCaptureManager", "Set aggregate device buffer size to: " +
-                                          std::to_string(bufferSize));
+                                           std::to_string(bufferSize));
   } else {
     scribe::log(
         "AudioCaptureManager",
@@ -610,9 +610,9 @@ handle_audio_device_io_proc(AudioDeviceID, const AudioTimeStamp *,
 
   if (status == noErr) {
     scribe::log("AudioCaptureManager",
-               "Created aggregate device with ID: " +
-                   std::to_string(aggregateDeviceID) +
-                   ", sample rate: " + std::to_string(aggregateSampleRate));
+                "Created aggregate device with ID: " +
+                    std::to_string(aggregateDeviceID) +
+                    ", sample rate: " + std::to_string(aggregateSampleRate));
 
     // Get format description
     AudioStreamBasicDescription format;
@@ -628,30 +628,31 @@ handle_audio_device_io_proc(AudioDeviceID, const AudioTimeStamp *,
     if (status == noErr) {
       scribe::log("AudioCaptureManager", "Aggregate device format details:");
       scribe::log("AudioCaptureManager",
-                 "- Sample rate: " + std::to_string(format.mSampleRate));
+                  "- Sample rate: " + std::to_string(format.mSampleRate));
       scribe::log("AudioCaptureManager",
-                 "- Format ID: " + std::to_string(format.mFormatID));
+                  "- Format ID: " + std::to_string(format.mFormatID));
       scribe::log("AudioCaptureManager",
-                 "- Format flags: " + std::to_string(format.mFormatFlags));
+                  "- Format flags: " + std::to_string(format.mFormatFlags));
       scribe::log("AudioCaptureManager",
-                 "- Bytes per packet: " +
-                     std::to_string(format.mBytesPerPacket));
+                  "- Bytes per packet: " +
+                      std::to_string(format.mBytesPerPacket));
       scribe::log("AudioCaptureManager",
-                 "- Frames per packet: " +
-                     std::to_string(format.mFramesPerPacket));
+                  "- Frames per packet: " +
+                      std::to_string(format.mFramesPerPacket));
       scribe::log("AudioCaptureManager",
-                 "- Bytes per frame: " + std::to_string(format.mBytesPerFrame));
+                  "- Bytes per frame: " +
+                      std::to_string(format.mBytesPerFrame));
       scribe::log("AudioCaptureManager",
-                 "- Channels per frame: " +
-                     std::to_string(format.mChannelsPerFrame));
+                  "- Channels per frame: " +
+                      std::to_string(format.mChannelsPerFrame));
       scribe::log("AudioCaptureManager",
-                 "- Bits per channel: " +
-                     std::to_string(format.mBitsPerChannel));
+                  "- Bits per channel: " +
+                      std::to_string(format.mBitsPerChannel));
       bool isInterleaved =
           !(format.mFormatFlags & kAudioFormatFlagIsNonInterleaved);
       scribe::log("AudioCaptureManager",
-                 "- Is interleaved: " +
-                     std::string(isInterleaved ? "yes" : "no"));
+                  "- Is interleaved: " +
+                      std::string(isInterleaved ? "yes" : "no"));
     }
   }
 
@@ -686,7 +687,8 @@ handle_audio_device_io_proc(AudioDeviceID, const AudioTimeStamp *,
 
   if (status != noErr) {
     scribe::log("AudioCaptureManager",
-               "Failed to add input device change listener", OS_LOG_TYPE_ERROR);
+                "Failed to add input device change listener",
+                OS_LOG_TYPE_ERROR);
     return;
   }
 
@@ -698,8 +700,8 @@ handle_audio_device_io_proc(AudioDeviceID, const AudioTimeStamp *,
 
   if (status != noErr) {
     scribe::log("AudioCaptureManager",
-               "Failed to add output device change listener",
-               OS_LOG_TYPE_ERROR);
+                "Failed to add output device change listener",
+                OS_LOG_TYPE_ERROR);
     return;
   }
 
@@ -716,9 +718,9 @@ handle_audio_device_io_proc(AudioDeviceID, const AudioTimeStamp *,
     BOOL result = [self stopCapture:&error];
     if (!result) {
       scribe::log("AudioCaptureManager",
-                 std::string("Failed to stop capture after device change: ") +
-                     std::string([error.localizedDescription UTF8String]),
-                 OS_LOG_TYPE_ERROR);
+                  std::string("Failed to stop capture after device change: ") +
+                      std::string([error.localizedDescription UTF8String]),
+                  OS_LOG_TYPE_ERROR);
       return;
     }
   }
@@ -729,9 +731,9 @@ handle_audio_device_io_proc(AudioDeviceID, const AudioTimeStamp *,
   NSError *error = nil;
   if (![self setupAudioTapIfNeeded:&error]) {
     scribe::log("AudioCaptureManager",
-               std::string("Failed to setup audio tap after device change: ") +
-                   std::string([error.localizedDescription UTF8String]),
-               OS_LOG_TYPE_ERROR);
+                std::string("Failed to setup audio tap after device change: ") +
+                    std::string([error.localizedDescription UTF8String]),
+                OS_LOG_TYPE_ERROR);
     return;
   }
 
@@ -750,9 +752,9 @@ handle_audio_device_io_proc(AudioDeviceID, const AudioTimeStamp *,
     BOOL result = [self startCapture:&error];
     if (!result) {
       scribe::log("AudioCaptureManager",
-                 std::string("Failed to start capture after device change: ") +
-                     std::string([error.localizedDescription UTF8String]),
-                 OS_LOG_TYPE_ERROR);
+                  std::string("Failed to start capture after device change: ") +
+                      std::string([error.localizedDescription UTF8String]),
+                  OS_LOG_TYPE_ERROR);
       return;
     }
   }
@@ -823,9 +825,9 @@ handle_audio_device_io_proc(AudioDeviceID, const AudioTimeStamp *,
   _tccHandle = dlopen([tccPath UTF8String], RTLD_NOW);
   if (!_tccHandle) {
     scribe::log("AudioCaptureManager",
-               std::string("Failed to load TCC framework: ") +
-                   std::string(dlerror()),
-               OS_LOG_TYPE_ERROR);
+                std::string("Failed to load TCC framework: ") +
+                    std::string(dlerror()),
+                OS_LOG_TYPE_ERROR);
     return;
   }
   scribe::log("AudioCaptureManager", "Successfully loaded TCC framework");
@@ -837,9 +839,9 @@ handle_audio_device_io_proc(AudioDeviceID, const AudioTimeStamp *,
 
   if (!_preflightFunc || !_requestFunc) {
     scribe::log("AudioCaptureManager",
-               std::string("Failed to get TCC function pointers: ") +
-                   std::string(dlerror()),
-               OS_LOG_TYPE_ERROR);
+                std::string("Failed to get TCC function pointers: ") +
+                    std::string(dlerror()),
+                OS_LOG_TYPE_ERROR);
     dlclose(_tccHandle);
     _tccHandle = NULL;
     return;
@@ -849,18 +851,18 @@ handle_audio_device_io_proc(AudioDeviceID, const AudioTimeStamp *,
 
 - (int)checkTCCPermission:(NSString *)service {
   scribe::log("AudioCaptureManager", "Checking TCC permission for service: " +
-                                        std::string([service UTF8String]));
+                                         std::string([service UTF8String]));
 
   if (!_preflightFunc) {
     scribe::log("AudioCaptureManager", "TCC preflight function not available",
-               OS_LOG_TYPE_ERROR);
+                OS_LOG_TYPE_ERROR);
     return PermissionStatusNotDetermined; // Not determined
   }
 
   auto result = _preflightFunc((__bridge CFStringRef)service, NULL);
 
   scribe::log("AudioCaptureManager",
-             "TCC permission result: " + std::to_string(result));
+              "TCC permission result: " + std::to_string(result));
 
   return result;
 }
@@ -868,11 +870,11 @@ handle_audio_device_io_proc(AudioDeviceID, const AudioTimeStamp *,
 - (void)requestTCCPermission:(NSString *)service
                   completion:(void (^)(BOOL granted))completion {
   scribe::log("AudioCaptureManager", "Requesting TCC permission for service: " +
-                                        std::string([service UTF8String]));
+                                         std::string([service UTF8String]));
 
   if (!_requestFunc) {
     scribe::log("AudioCaptureManager", "TCC request function not available",
-               OS_LOG_TYPE_ERROR);
+                OS_LOG_TYPE_ERROR);
     completion(NO);
     return;
   }
@@ -898,7 +900,7 @@ handle_audio_device_io_proc(AudioDeviceID, const AudioTimeStamp *,
   PermissionStatus audioPermissionStatus(audioResult);
 
   scribe::log("AudioCaptureManager",
-             "System audio permission status: " + std::to_string(audioResult));
+              "System audio permission status: " + std::to_string(audioResult));
 
   return audioPermissionStatus;
 }
@@ -906,17 +908,18 @@ handle_audio_device_io_proc(AudioDeviceID, const AudioTimeStamp *,
 - (void)requestPermission:(void (^)(PermissionStatus))completion {
   scribe::log("AudioCaptureManager", "Requesting permission");
 
-  [self requestTCCPermission:@"kTCCServiceAudioCapture"
-                  completion:^(BOOL granted) {
-                    auto status =
-                        granted ? PermissionStatus::PermissionStatusAuthorized
-                                : PermissionStatus::PermissionStatusDenied;
-                    scribe::log("AudioCaptureManager",
-                               "System audio permission request completed with "
-                               "status: " +
-                                   std::to_string(status));
-                    completion(status);
-                  }];
+  [self
+      requestTCCPermission:@"kTCCServiceAudioCapture"
+                completion:^(BOOL granted) {
+                  auto status =
+                      granted ? PermissionStatus::PermissionStatusAuthorized
+                              : PermissionStatus::PermissionStatusDenied;
+                  scribe::log("AudioCaptureManager",
+                              "System audio permission request completed with "
+                              "status: " +
+                                  std::to_string(status));
+                  completion(status);
+                }];
 }
 
 @end

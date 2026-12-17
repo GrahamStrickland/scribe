@@ -54,7 +54,8 @@ struct wav_contents {
 wav_contents read_wav(const fs::path &path) {
   std::ifstream file(path, std::ios::binary);
   wav_contents contents;
-  file.read(reinterpret_cast<char *>(&contents.header), sizeof(scribe::wav_header));
+  file.read(reinterpret_cast<char *>(&contents.header),
+            sizeof(scribe::wav_header));
   REQUIRE(file.gcount() == sizeof(scribe::wav_header));
 
   std::vector<char> payload((std::istreambuf_iterator<char>(file)),
