@@ -68,11 +68,11 @@ bool audio_manager::stop_capture() {
   return true;
 }
 
-bool audio_manager::write_captured_audio(std::string filename,
+bool audio_manager::write_captured_audio(const std::filesystem::path &file,
                                          std::string &ui_error) {
   std::string error_message;
   const bool success =
-      m_audio_engine->export_audio_data_to_wav(filename, error_message);
+      m_audio_engine->export_audio_data_to_wav(file, error_message);
   ui_error = error_message;
 
   if (!success) {

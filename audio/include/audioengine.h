@@ -2,6 +2,7 @@
 #define AUDIO_ENGINE_H
 
 #include <cstdint>
+#include <filesystem>
 #include <string>
 #include <vector>
 
@@ -31,13 +32,13 @@ public:
 
   /// Export captured raw PCM audio data to .wav file.
   ///
-  /// @param filename File name captured in system file dialog.
+  /// @param file File path captured in system file dialog.
   ///
   /// @param error_msg Optional error message if function returns `false`.
   ///
   /// @return `true` if file was able to be opened and written to, `false`
   /// otherwise.
-  [[nodiscard]] bool export_audio_data_to_wav(const std::string &filename,
+  [[nodiscard]] bool export_audio_data_to_wav(const std::filesystem::path &file,
                                               std::string &error_msg);
 
   /// Discards all captured audio data, keeping the configured format.

@@ -41,11 +41,11 @@ void audio_engine::capture_audio_data(const void *raw_bytes,
   m_pcm_buffer.insert(m_pcm_buffer.end(), sample_ptr, sample_ptr + num_samples);
 }
 
-bool audio_engine::export_audio_data_to_wav(const std::string &filename,
+bool audio_engine::export_audio_data_to_wav(const std::filesystem::path &file,
                                             std::string &error_msg) {
-  std::ofstream out_file(filename, std::ios::binary);
+  std::ofstream out_file(file, std::ios::binary);
   if (!out_file.is_open()) {
-    error_msg = std::string("Failed to write to file " + filename + ": " +
+    error_msg = std::string("Failed to write to file " + file.string() + ": " +
                             std::strerror(errno));
     return false;
   }
@@ -75,7 +75,7 @@ bool audio_engine::export_audio_data_to_wav(const std::string &filename,
 
   scribe_log("audio_engine", "Wrote audio data (" +
                                  std::to_string(data_byte_size) +
-                                 " bytes) to file " + filename);
+                                 " bytes) to file " + file.string());
 
   return true;
 }

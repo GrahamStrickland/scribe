@@ -4,6 +4,7 @@
 #ifndef AUDIOMANAGER_H
 #define AUDIOMANAGER_H
 
+#include <filesystem>
 #include <functional>
 #include <memory>
 #include <string>
@@ -61,16 +62,16 @@ public:
   /// otherwise. Failures are logged.
   bool stop_capture();
 
-  /// Write the captured audio to a file with name `filename`.
+  /// Write the captured audio to a file with name `file`.
   ///
-  /// @param filename Name of file to be written to.
+  /// @param file Path to file to be written to.
   ///
   /// @param ui_err Error string for display in application UI, uninitialized
   /// if no error encountered.
   ///
   /// @return `true` if writing to file succeeded, `false`
   /// otherwise. Failures are logged.
-  [[nodiscard]] bool write_captured_audio(std::string filename,
+  [[nodiscard]] bool write_captured_audio(const std::filesystem::path &file,
                                           std::string &ui_err);
 
   /// Destroy the audio_manager and release the capture backend.

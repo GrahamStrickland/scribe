@@ -77,7 +77,7 @@ bool RecordingController::saveRecording(const QUrl &fileUrl) {
   }
 
   std::string errorMessage;
-  const std::string path = fileUrl.toLocalFile().toStdString();
+  const std::filesystem::path path = fileUrl.toLocalFile().toStdU16String();
   if (!m_audioManager.write_captured_audio(path, errorMessage)) {
     emit errorOccurred(QString::fromStdString(errorMessage));
     return false;
