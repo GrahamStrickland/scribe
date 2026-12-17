@@ -29,7 +29,7 @@ public:
 
   /// Constructs a new `audio_manager`, passing in a pre-existing capture
   /// backend.
-  audio_manager(std::unique_ptr<capture_backend> backend);
+  explicit audio_manager(std::unique_ptr<capture_backend> backend);
 
   // The wrapper owns a single backend instance and copying would double-own
   // it
