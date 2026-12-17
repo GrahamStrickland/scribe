@@ -8,7 +8,7 @@ FetchContent_Declare(
   FIND_PACKAGE_ARGS
 )
 set(_scribe_cxx_clang_tidy "${CMAKE_CXX_CLANG_TIDY}")
-set(CMAKE_CXX_CLANG_TIDY, "")
+set(CMAKE_CXX_CLANG_TIDY "")
 FetchContent_MakeAvailable(Catch2)
 set(CMAKE_CXX_CLANG_TIDY "${_scribe_cxx_clang_tidy}")
 list(APPEND CMAKE_MODULE_PATH ${catch2_SOURCE_DIR}/extras)
