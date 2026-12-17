@@ -43,7 +43,7 @@ public:
   ///
   /// @return false and reserving nothing if `count` items do not fit, otherwise
   /// true
-  bool reserve_write(std::size_t count, write_region &region) {
+  [[nodiscard]] bool reserve_write(std::size_t count, write_region &region) {
     if (count > write_available()) {
       return false;
     }
@@ -72,7 +72,7 @@ public:
   /// Thread: producer only.
   ///
   /// @return false if no items were written, else true.
-  bool write(const T *items, std::size_t count) {
+  [[nodiscard]] bool write(const T *items, std::size_t count) {
     write_region region;
     if (!reserve_write(count, region)) {
       return false;
@@ -102,7 +102,9 @@ public:
     return count;
   }
 
-  bool finished_reading() { return m_write_idx.load() == m_read_idx.load(); }
+  [[nodiscard]] bool finished_reading() {
+    return m_write_idx.load() == m_read_idx.load();
+  }
 
 private:
   // alignas(64) prevents "False Sharing" in CPU caches

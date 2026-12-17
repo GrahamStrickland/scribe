@@ -39,7 +39,7 @@ typedef void (*TCCRequestFuncType)(CFStringRef service, CFDictionaryRef options,
 /// occurs, most likely from lacking permissions or failure to create audio tap.
 ///
 /// @return `YES` if capture started successfully, `NO` otherwise.
-- (BOOL)startCapture:(NSError **)error;
+- (BOOL)startCapture:(NSError **)error __attribute__((warn_unused_result));
 
 /// Stops the current audio capture session.
 ///
@@ -47,7 +47,7 @@ typedef void (*TCCRequestFuncType)(CFStringRef service, CFDictionaryRef options,
 /// while stopping the device procedure or stopping audio capture.
 ///
 /// @return `YES` if capture stopped successfully, `NO` otherwise.
-- (BOOL)stopCapture:(NSError **)error;
+- (BOOL)stopCapture:(NSError **)error __attribute__((warn_unused_result));
 
 /// Sets the callback function for configuring the audio engine to
 /// capture audio data.

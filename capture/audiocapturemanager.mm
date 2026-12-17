@@ -713,8 +713,8 @@ handle_audio_device_io_proc(AudioDeviceID, const AudioTimeStamp *,
   BOOL wasCapturing = _ctx->capturing.load(std::memory_order_acquire);
   if (wasCapturing) {
     NSError *error = nil;
-    [self stopCapture:&error];
-    if (error) {
+    BOOL result = [self stopCapture:&error];
+    if (!result) {
       scribe_log("AudioCaptureManager",
                  std::string("Failed to stop capture after device change: ") +
                      std::string([error.localizedDescription UTF8String]),
@@ -747,8 +747,8 @@ handle_audio_device_io_proc(AudioDeviceID, const AudioTimeStamp *,
   // If we were capturing before, restart capture
   if (wasCapturing) {
     NSError *error = nil;
-    [self startCapture:&error];
-    if (error) {
+    BOOL result = [self startCapture:&error];
+    if (!result) {
       scribe_log("AudioCaptureManager",
                  std::string("Failed to start capture after device change: ") +
                      std::string([error.localizedDescription UTF8String]),

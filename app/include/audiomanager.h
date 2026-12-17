@@ -70,7 +70,8 @@ public:
   ///
   /// @return `true` if writing to file succeeded, `false`
   /// otherwise. Failures are logged.
-  bool write_captured_audio(std::string filename, std::string &ui_err);
+  [[nodiscard]] bool write_captured_audio(std::string filename,
+                                          std::string &ui_err);
 
   /// Destroy the audio_manager and release the capture backend.
   ~audio_manager();

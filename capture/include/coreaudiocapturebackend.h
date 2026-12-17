@@ -14,8 +14,8 @@ public:
 
   permission_status permission() override;
   void request_permission(std::function<void(permission_status)> done) override;
-  bool start(std::string &error) override;
-  bool stop(std::string &error) override;
+  [[nodiscard]] bool start(std::string &error) override;
+  [[nodiscard]] bool stop(std::string &error) override;
   void on_format(std::function<void(double sample_rate, uint32_t channels)>
                      callback) override;
   void on_audio(

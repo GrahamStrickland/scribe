@@ -37,8 +37,8 @@ public:
   ///
   /// @return `true` if file was able to be opened and written to, `false`
   /// otherwise.
-  bool export_audio_data_to_wav(const std::string &filename,
-                                std::string &error_msg);
+  [[nodiscard]] bool export_audio_data_to_wav(const std::string &filename,
+                                              std::string &error_msg);
 
   /// Discards all captured audio data, keeping the configured format.
   /// Called when a new recording starts so it does not include the

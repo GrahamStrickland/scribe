@@ -108,10 +108,12 @@ public:
     m_state->interrupted_callback = nullptr;
   }
 
-  scribe::permission_status permission() override { return m_state->permission; }
+  scribe::permission_status permission() override {
+    return m_state->permission;
+  }
 
-  void
-  request_permission(std::function<void(scribe::permission_status)> done) override {
+  void request_permission(
+      std::function<void(scribe::permission_status)> done) override {
     ++m_state->permission_requests;
     if (m_state->request_result) {
       m_state->permission = *m_state->request_result;
@@ -123,7 +125,7 @@ public:
     m_state->pending_request = std::move(done);
   }
 
-  bool start(std::string &error) override {
+  [[nodiscard]] bool start(std::string &error) override {
     ++m_state->start_calls;
     if (!m_state->start_succeeds) {
       error = m_state->start_error;
@@ -133,7 +135,7 @@ public:
     return true;
   }
 
-  bool stop(std::string &error) override {
+  [[nodiscard]] bool stop(std::string &error) override {
     ++m_state->stop_calls;
     if (!m_state->stop_succeeds) {
       error = m_state->stop_error;

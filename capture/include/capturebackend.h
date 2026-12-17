@@ -31,13 +31,13 @@ public:
   ///
   /// @return `true` if capture started (or was already running), `false`
   /// otherwise. Failures are logged.
-  virtual bool start(std::string &error) = 0;
+  [[nodiscard]] virtual bool start(std::string &error) = 0;
 
   /// Stops the current capture session.
   ///
   /// @return `true` if capture stopped (or was already stopped), `false`
   /// otherwise. Failures are logged.
-  virtual bool stop(std::string &error) = 0;
+  [[nodiscard]] virtual bool stop(std::string &error) = 0;
 
   /// Registers a callback which sets the current audio format.
   ///
