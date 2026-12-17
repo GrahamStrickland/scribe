@@ -44,6 +44,9 @@ jobs:
         git ls-files -z '*.qml' | xargs -0 "$QT_ROOT_DIR/bin/qmlformat" --inplace
         git diff --exit-code -- '*.qml'
 
+    - name: Configure CMake
+      run: cmake -B ${{github.workspace}}/build -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}} -DCMAKE_PREFIX_PATH=$QT_ROOT_DIR
+
     - name: Lint QML
       run: cmake --build ${{github.workspace}}/build --target all_qmllint
 
