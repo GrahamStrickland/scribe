@@ -5,6 +5,7 @@
 #include <atomic>
 #include <vector>
 
+namespace scribe {
 /// Handles reads and writes without locking to a single, contiguous
 /// buffer, only suitable for calling from a single consumer and a single
 /// producer.
@@ -112,3 +113,4 @@ private:
   std::vector<T> m_buffer;
 };
 #endif // SPSC_RING_BUFFER_H
+} // end namespace scribe

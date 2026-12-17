@@ -11,9 +11,8 @@
 #include "capturebackend.h"
 #include "permissionstatus.h"
 
-namespace audio {
+namespace scribe {
 class audio_engine;
-} // namespace audio
 
 /// Thin C++ wrapper around the Objective-C capture backend.
 ///
@@ -78,10 +77,11 @@ public:
 
 private:
   std::unique_ptr<capture_backend> m_backend;
-  audio::audio_engine *m_audio_engine;
+  scribe::audio_engine *m_audio_engine;
   bool m_capturing = false;
 
   void connect_backend();
 };
+} // namespace scribe
 
 #endif // AUDIOMANAGER_H

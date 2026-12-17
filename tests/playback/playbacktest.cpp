@@ -3,7 +3,7 @@
 #include "playback.h"
 
 TEST_CASE("Playback test", "[playback]") {
-  playback::playback();
+  scribe::playback();
 
   REQUIRE(1 + 1 == 2);
 };

@@ -7,6 +7,7 @@
 
 #include "timeformat.h"
 
+namespace scribe {
 // NOLINTBEGIN(readability-identifier-naming)
 
 /// QML singleton exposing `scribe::format_to_minutes`.
@@ -28,4 +29,5 @@ public:
 
 // NOLINTEND(readability-identifier-naming)
 
+} // end namespace scribe
 #endif // TIMEFORMATTER_H

@@ -11,6 +11,7 @@
 
 #include "audiomanager.h"
 
+namespace scribe {
 // NOLINTBEGIN(readability-identifier-naming)
 
 /// Exposes system-audio recording to QML.
@@ -86,4 +87,5 @@ private:
 };
 // NOLINTEND(readability-identifier-naming)
 
+} // end namespace scribe
 #endif // RECORDINGCONTROLLER_H

@@ -22,15 +22,15 @@ struct signal_spy {
   int saveRequests = 0;
   std::vector<QString> errors;
 
-  explicit signal_spy(RecordingController &controller) {
-    QObject::connect(&controller, &RecordingController::recordingChanged,
+  explicit signal_spy(scribe::RecordingController &controller) {
+    QObject::connect(&controller, &scribe::RecordingController::recordingChanged,
                      [this] { ++recordingChanges; });
-    QObject::connect(&controller, &RecordingController::permissionDenied,
+    QObject::connect(&controller, &scribe::RecordingController::permissionDenied,
                      [this] { ++permissionDenials; });
-    QObject::connect(&controller, &RecordingController::saveRequested,
+    QObject::connect(&controller, &scribe::RecordingController::saveRequested,
                      [this] { ++saveRequests; });
     QObject::connect(
-        &controller, &RecordingController::errorOccurred,
+        &controller, &scribe::RecordingController::errorOccurred,
         [this](const QString &message) { errors.push_back(message); });
   }
 };
@@ -40,7 +40,7 @@ struct signal_spy {
 struct fake_fixture {
   std::shared_ptr<fake_capture_state> backend =
       std::make_shared<fake_capture_state>();
-  RecordingController controller{
+  scribe::RecordingController controller{
       std::make_unique<fake_capture_backend>(backend)};
   signal_spy spy{controller};
 };
@@ -61,7 +61,7 @@ TEST_CASE("RecordingController starts idle", "[recording_controller]") {
 // backend. Everything else in this file uses the fake.
 TEST_CASE("Default-constructed RecordingController starts idle",
           "[recording_controller][hardware]") {
-  RecordingController controller;
+  scribe::RecordingController controller;
 
   REQUIRE_FALSE(controller.isRecording());
 }
@@ -69,7 +69,7 @@ TEST_CASE("Default-constructed RecordingController starts idle",
 TEST_CASE("startRecording starts capture when permission is authorized",
           "[recording_controller]") {
   fake_fixture f;
-  f.backend->permission = permission_status::authorized;
+  f.backend->permission = scribe::permission_status::authorized;
 
   f.controller.startRecording();
 
@@ -83,8 +83,8 @@ TEST_CASE("startRecording starts capture when permission is authorized",
 
 TEST_CASE("startRecording reports denied or restricted permission",
           "[recording_controller]") {
-  const permission_status status =
-      GENERATE(permission_status::denied, permission_status::restricted);
+  const scribe::permission_status status =
+      GENERATE(scribe::permission_status::denied, scribe::permission_status::restricted);
   fake_fixture f;
   f.backend->permission = status;
 
@@ -100,7 +100,7 @@ TEST_CASE("startRecording reports denied or restricted permission",
 TEST_CASE("startRecording waits for an undetermined permission to be granted",
           "[recording_controller]") {
   fake_fixture f;
-  f.backend->permission = permission_status::not_determined;
+  f.backend->permission = scribe::permission_status::not_determined;
 
   f.controller.startRecording();
 
@@ -109,7 +109,7 @@ TEST_CASE("startRecording waits for an undetermined permission to be granted",
   REQUIRE_FALSE(f.controller.isRecording());
   REQUIRE(f.backend->start_calls == 0);
 
-  REQUIRE(f.backend->resolve_permission(permission_status::authorized));
+  REQUIRE(f.backend->resolve_permission(scribe::permission_status::authorized));
 
   REQUIRE(f.controller.isRecording());
   REQUIRE(f.backend->capturing);
@@ -120,10 +120,10 @@ TEST_CASE("startRecording waits for an undetermined permission to be granted",
 TEST_CASE("startRecording reports an undetermined permission that is refused",
           "[recording_controller]") {
   fake_fixture f;
-  f.backend->permission = permission_status::not_determined;
+  f.backend->permission = scribe::permission_status::not_determined;
 
   f.controller.startRecording();
-  REQUIRE(f.backend->resolve_permission(permission_status::denied));
+  REQUIRE(f.backend->resolve_permission(scribe::permission_status::denied));
 
   REQUIRE_FALSE(f.controller.isRecording());
   REQUIRE(f.backend->start_calls == 0);
@@ -134,9 +134,9 @@ TEST_CASE("startRecording reports an undetermined permission that is refused",
 TEST_CASE("A permission answer after the controller is destroyed is ignored",
           "[recording_controller]") {
   auto backend = std::make_shared<fake_capture_state>();
-  backend->permission = permission_status::not_determined;
+  backend->permission = scribe::permission_status::not_determined;
   {
-    RecordingController controller{
+    scribe::RecordingController controller{
         std::make_unique<fake_capture_backend>(backend)};
     controller.startRecording();
     REQUIRE(backend->permission_requests == 1);
@@ -144,7 +144,7 @@ TEST_CASE("A permission answer after the controller is destroyed is ignored",
   REQUIRE(backend->destroyed);
 
   // Exercises the QPointer guard: this must not touch the dead controller.
-  REQUIRE(backend->resolve_permission(permission_status::authorized));
+  REQUIRE(backend->resolve_permission(scribe::permission_status::authorized));
   REQUIRE(backend->start_calls == 0);
 }
 
@@ -268,7 +268,7 @@ TEST_CASE("saveRecording reports write failures", "[recording_controller]") {
 }
 
 TEST_CASE("TimeFormatter forwards to format_to_minutes", "[time_formatter]") {
-  REQUIRE(TimeFormatter::toMinutes(0) == "0:00.000");
-  REQUIRE(TimeFormatter::toMinutes(61050) == "1:01.050");
-  REQUIRE(TimeFormatter::toMinutes(-5) == "0:00.000");
+  REQUIRE(scribe::TimeFormatter::toMinutes(0) == "0:00.000");
+  REQUIRE(scribe::TimeFormatter::toMinutes(61050) == "1:01.050");
+  REQUIRE(scribe::TimeFormatter::toMinutes(-5) == "0:00.000");
 }

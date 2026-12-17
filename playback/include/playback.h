@@ -1,8 +1,8 @@
 #ifndef PLAYBACK_H
 #define PLAYBACK_H
 
-namespace playback {
+namespace scribe {
 void playback();
-} // end namespace playback
+} // end namespace scribe
 
 #endif // PLAYBACK_H

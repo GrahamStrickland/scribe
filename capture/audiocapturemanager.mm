@@ -45,7 +45,7 @@ static const UInt64 kDrainTimerLeeway = 10 * NSEC_PER_MSEC;
   dispatch_queue_t _audioQueue;
   dispatch_queue_t _drainQueue; // Serial queue read by timer only
   dispatch_source_t _drainTimer;
-  std::unique_ptr<capture_context> _ctx;
+  std::unique_ptr<scribe::capture_context> _ctx;
   std::vector<float> _drainBuffer;
 
   // Callback for target audio format configuration
@@ -84,8 +84,8 @@ static AudioCaptureManager *sharedInstance = nil;
 
     _aggregateDeviceID = kAudioDeviceUnknown;
     _deviceProcID = NULL;
-    _ctx = std::make_unique<capture_context>();
-    _ctx->ring = std::make_unique<capture_context::ring_type>();
+    _ctx = std::make_unique<scribe::capture_context>();
+    _ctx->ring = std::make_unique<scribe::capture_context::ring_type>();
 
     if ([self checkTCCPermission:@"kTCCServiceAudioCapture"] == 0) {
       NSError *error = nil;
@@ -173,7 +173,7 @@ static AudioCaptureManager *sharedInstance = nil;
   _ctx->overruns.store(0, std::memory_order_release);
   _ctx->malformed.store(0, std::memory_order_release);
 
-  // Set up IO proc for the aggregate device instead of tap
+  // Set up I/O proc for the aggregate device instead of tap
   OSStatus status =
       AudioDeviceCreateIOProcID(_aggregateDeviceID, handle_audio_device_io_proc,
                                 _ctx.get(), &_deviceProcID);
@@ -183,7 +183,7 @@ static AudioCaptureManager *sharedInstance = nil;
     if (error) {
       NSString *errorDescription = [NSString
           stringWithFormat:
-              @"Failed to create IO proc for aggregate device. Status code: "
+              @"Failed to create I/O proc for aggregate device. Status code: "
               @"%d. This typically means there was an issue setting up the "
               @"audio process callback for the device.",
               (int)status];
@@ -200,7 +200,7 @@ static AudioCaptureManager *sharedInstance = nil;
     return NO;
   }
 
-  // Start the IO proc on the aggregate device
+  // Start the I/O proc on the aggregate device
   status = AudioDeviceStart(_aggregateDeviceID, _deviceProcID);
   if (status != noErr) {
     _ctx->capturing.store(false, std::memory_order_release);
@@ -277,7 +277,7 @@ static AudioCaptureManager *sharedInstance = nil;
             errorWithDomain:@"audio-capture-manager"
                        code:status
                    userInfo:@{
-                     NSLocalizedDescriptionKey : @"Failed to destroy IO proc"
+                     NSLocalizedDescriptionKey : @"Failed to destroy I/O proc"
                    }];
       }
       return NO;
@@ -312,7 +312,7 @@ handle_audio_device_io_proc(AudioDeviceID, const AudioTimeStamp *,
                             void *client) {
   // The HAL ignores the return value (AudioHardware.h: "should always be 0").
   // Failures are reported through the counters in the context.
-  capture_write_input(*static_cast<capture_context *>(client), in);
+  capture_write_input(*static_cast<scribe::capture_context *>(client), in);
   return noErr;
 }
 
@@ -346,7 +346,7 @@ handle_audio_device_io_proc(AudioDeviceID, const AudioTimeStamp *,
   });
 }
 
-// Not in the public header; the tests use it to check that stopCapture:
+// Not in the public header. The tests use it to check that stopCapture:
 // leaves nothing behind for the next recording.
 - (BOOL)ringIsEmpty {
   return _ctx->ring->finished_reading();

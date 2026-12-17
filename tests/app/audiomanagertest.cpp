@@ -17,15 +17,15 @@ namespace {
 struct fake_fixture {
   std::shared_ptr<fake_capture_state> backend =
       std::make_shared<fake_capture_state>();
-  audio_manager manager{std::make_unique<fake_capture_backend>(backend)};
+  scribe::audio_manager manager{std::make_unique<fake_capture_backend>(backend)};
 };
 
-bool is_valid_permission_status(permission_status status) {
+bool is_valid_permission_status(scribe::permission_status status) {
   switch (status) {
-  case permission_status::not_determined:
-  case permission_status::denied:
-  case permission_status::authorized:
-  case permission_status::restricted:
+  case scribe::permission_status::not_determined:
+  case scribe::permission_status::denied:
+  case scribe::permission_status::authorized:
+  case scribe::permission_status::restricted:
     return true;
   default:
     return false;
@@ -39,9 +39,9 @@ bool is_valid_permission_status(permission_status status) {
 // ---------------------------------------------------------------------------
 
 TEST_CASE("permission reports the backend's status", "[audio_manager]") {
-  const permission_status status = GENERATE(
-      permission_status::authorized, permission_status::denied,
-      permission_status::not_determined, permission_status::restricted);
+  const scribe::permission_status status = GENERATE(
+      scribe::permission_status::authorized, scribe::permission_status::denied,
+      scribe::permission_status::not_determined, scribe::permission_status::restricted);
   fake_fixture f;
   f.backend->permission = status;
 
@@ -51,19 +51,19 @@ TEST_CASE("permission reports the backend's status", "[audio_manager]") {
 TEST_CASE("request_permission forwards the backend's answer",
           "[audio_manager]") {
   fake_fixture f;
-  f.backend->permission = permission_status::not_determined;
-  std::vector<permission_status> results;
+  f.backend->permission = scribe::permission_status::not_determined;
+  std::vector<scribe::permission_status> results;
 
   f.manager.request_permission(
-      [&](permission_status result) { results.push_back(result); });
+      [&](scribe::permission_status result) { results.push_back(result); });
 
   // The answer arrives later, as it does from the system prompt.
   REQUIRE(f.backend->permission_requests == 1);
   REQUIRE(results.empty());
 
-  REQUIRE(f.backend->resolve_permission(permission_status::authorized));
-  REQUIRE(results == std::vector{permission_status::authorized});
-  REQUIRE(f.manager.permission() == permission_status::authorized);
+  REQUIRE(f.backend->resolve_permission(scribe::permission_status::authorized));
+  REQUIRE(results == std::vector{scribe::permission_status::authorized});
+  REQUIRE(f.manager.permission() == scribe::permission_status::authorized);
 }
 
 TEST_CASE("start_capture starts the backend", "[audio_manager]") {
@@ -236,7 +236,7 @@ TEST_CASE("Destroying audio_manager while capturing stops the backend first",
           "[audio_manager]") {
   auto backend = std::make_shared<fake_capture_state>();
   {
-    audio_manager manager{std::make_unique<fake_capture_backend>(backend)};
+    scribe::audio_manager manager{std::make_unique<fake_capture_backend>(backend)};
     REQUIRE(manager.start_capture());
   }
 
@@ -254,16 +254,16 @@ TEST_CASE("Destroying audio_manager while capturing stops the backend first",
 
 TEST_CASE("Core Audio backend reports a valid permission status",
           "[audio_manager][hardware]") {
-  audio_manager manager;
+  scribe::audio_manager manager;
 
   REQUIRE(is_valid_permission_status(manager.permission()));
 }
 
 TEST_CASE("Core Audio backend fails to start without capture permission",
           "[audio_manager][hardware]") {
-  audio_manager manager;
+  scribe::audio_manager manager;
 
-  if (manager.permission() == permission_status::authorized) {
+  if (manager.permission() == scribe::permission_status::authorized) {
     SKIP("Permission is granted, so start_capture() is expected to succeed; "
          "that path is covered by the round-trip test.");
   }
@@ -274,9 +274,9 @@ TEST_CASE("Core Audio backend fails to start without capture permission",
 TEST_CASE("Core Audio backend records and writes a WAV file",
           "[audio_manager][hardware]") {
   temp_file_guard temp("scribe_audio_manager_hardware.wav");
-  audio_manager manager;
+  scribe::audio_manager manager;
 
-  if (manager.permission() != permission_status::authorized) {
+  if (manager.permission() != scribe::permission_status::authorized) {
     SKIP("start_capture() requires audio capture permission, which cannot be "
          "granted in a non-interactive environment such as CI.");
   }

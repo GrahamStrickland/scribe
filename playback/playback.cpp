@@ -3,8 +3,8 @@
 
 #include "playback.h"
 
-namespace playback {
+namespace scribe {
 void playback() {
   std::cout << "Hello from the playback library." << std::endl;
 }
-} // end namespace playback
+} // end namespace scribe

@@ -3,6 +3,7 @@
 
 #include "capturebackend.h"
 
+namespace scribe {
 /// This class interface wraps the `AudioCaptureManager`, so that it is the only
 /// place Objective-C types cross into C++ on macOS. It can also be implemented
 /// from in tests and may be used to wrap other platform-specific audio capture
@@ -28,4 +29,5 @@ private:
   struct impl;
   impl *pimpl;
 };
+} // end namespace scribe
 #endif // CORE_AUDIO_CAPTURE_BACKEND_H

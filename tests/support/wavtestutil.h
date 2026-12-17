@@ -29,7 +29,7 @@ struct temp_file_guard {
 
 struct wav_contents {
   bool ok = false;
-  wav_header header;
+  scribe::wav_header header;
   std::vector<float> samples;
 };
 
@@ -38,7 +38,7 @@ inline wav_contents read_wav(const std::filesystem::path &path) {
   wav_contents contents;
   std::ifstream in(path, std::ios::binary);
   if (!in.read(reinterpret_cast<char *>(&contents.header),
-               sizeof(wav_header))) {
+               sizeof(scribe::wav_header))) {
     return contents;
   }
   contents.samples.resize(contents.header.sub_chunk2_size / sizeof(float));

@@ -3,6 +3,9 @@
 
 #include <cstdint>
 
+static_assert(true); // Dummy declaration, ends the preamble, see
+                     // https://github.com/clangd/clangd/issues/1167
+namespace scribe {
 #pragma pack(push, 1)
 struct wav_header {
   // RIFF descriptor chunk, see
@@ -26,4 +29,5 @@ struct wav_header {
   uint32_t sub_chunk2_size = 0; // Total byte size of the raw PCM payload
 };
 #pragma pack(pop)
+} // end namespace scribe
 #endif // WAV_HEADER_H

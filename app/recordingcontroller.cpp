@@ -5,6 +5,7 @@
 #include "logutil.h"
 #include "recordingcontroller.h"
 
+namespace scribe {
 RecordingController::RecordingController(QObject *parent) : QObject(parent) {}
 
 RecordingController::RecordingController(
@@ -96,3 +97,4 @@ void RecordingController::beginCapture() {
   m_recording = true;
   emit recordingChanged();
 }
+} // end namespace scribe

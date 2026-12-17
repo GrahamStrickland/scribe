@@ -22,11 +22,11 @@
 /// and it stays valid after the backend has been destroyed.
 struct fake_capture_state {
   /// Returned by `get_permission()`.
-  permission_status permission = permission_status::authorized;
+  scribe::permission_status permission = scribe::permission_status::authorized;
 
   /// If set, `request_permission()` resolves immediately with this value.
   /// Otherwise the request stays pending until `resolve_permission()`.
-  std::optional<permission_status> request_result;
+  std::optional<scribe::permission_status> request_result;
 
   bool start_succeeds = true;
   bool stop_succeeds = true;
@@ -48,7 +48,7 @@ struct fake_capture_state {
 
   /// Answer a pending permission request, as the system prompt would.
   /// @return `false` if no request was pending.
-  bool resolve_permission(permission_status result) {
+  bool resolve_permission(scribe::permission_status result) {
     if (!pending_request) {
       return false;
     }
@@ -83,7 +83,7 @@ struct fake_capture_state {
 
   // Owned by the backend; tests should not need to touch these.
 
-  std::function<void(permission_status)> pending_request;
+  std::function<void(scribe::permission_status)> pending_request;
   std::function<void(double, uint32_t)> format_callback;
   std::function<void(std::span<const float>)> audio_callback;
   std::function<void(std::string)> interrupted_callback;
@@ -91,7 +91,7 @@ struct fake_capture_state {
 
 /// `capture_backend` whose behaviour is scripted by a shared
 /// `fake_capture_state`.
-class fake_capture_backend : public capture_backend {
+class fake_capture_backend : public scribe::capture_backend {
 public:
   explicit fake_capture_backend(std::shared_ptr<fake_capture_state> state)
       : m_state(std::move(state)) {}
@@ -108,10 +108,10 @@ public:
     m_state->interrupted_callback = nullptr;
   }
 
-  permission_status permission() override { return m_state->permission; }
+  scribe::permission_status permission() override { return m_state->permission; }
 
   void
-  request_permission(std::function<void(permission_status)> done) override {
+  request_permission(std::function<void(scribe::permission_status)> done) override {
     ++m_state->permission_requests;
     if (m_state->request_result) {
       m_state->permission = *m_state->request_result;

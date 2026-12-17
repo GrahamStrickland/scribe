@@ -7,10 +7,11 @@
 #include "coreaudiocapturebackend.h"
 #include "logutil.h"
 
+namespace scribe {
 audio_manager::audio_manager() {
   // TODO(1.2): Figure out a way to set thisdynamically or use a sensible
   // default
-  m_audio_engine = new audio::audio_engine(3600.0);
+  m_audio_engine = new scribe::audio_engine(3600.0);
   m_backend = std::make_unique<core_audio_capture_backend>();
   connect_backend();
 }
@@ -18,7 +19,7 @@ audio_manager::audio_manager() {
 audio_manager::audio_manager(std::unique_ptr<capture_backend> backend) {
   // TODO(1.2): Figure out a way to set thisdynamically or use a sensible
   // default
-  m_audio_engine = new audio::audio_engine(3600.0);
+  m_audio_engine = new scribe::audio_engine(3600.0);
   m_backend = std::move(backend);
   connect_backend();
 }
@@ -105,3 +106,4 @@ audio_manager::~audio_manager() {
 
   delete m_audio_engine;
 }
+} // end namespace scribe

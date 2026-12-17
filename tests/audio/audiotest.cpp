@@ -47,15 +47,15 @@ struct temp_file_guard {
 // Reads back a WAV file written by audio_engine as its header and float
 // payload.
 struct wav_contents {
-  wav_header header;
+  scribe::wav_header header;
   std::vector<float> samples;
 };
 
 wav_contents read_wav(const fs::path &path) {
   std::ifstream file(path, std::ios::binary);
   wav_contents contents;
-  file.read(reinterpret_cast<char *>(&contents.header), sizeof(wav_header));
-  REQUIRE(file.gcount() == sizeof(wav_header));
+  file.read(reinterpret_cast<char *>(&contents.header), sizeof(scribe::wav_header));
+  REQUIRE(file.gcount() == sizeof(scribe::wav_header));
 
   std::vector<char> payload((std::istreambuf_iterator<char>(file)),
                             std::istreambuf_iterator<char>());
@@ -68,7 +68,7 @@ wav_contents read_wav(const fs::path &path) {
 }
 
 TEST_CASE("AudioEngine captures audio data correctly", "[audio]") {
-  auto audio_engine = audio::audio_engine(1.0);
+  auto audio_engine = scribe::audio_engine(1.0);
 
   mock_audio_data data_mock{};
   auto audio_data = data_mock.get_audio_data();
@@ -79,7 +79,7 @@ TEST_CASE("AudioEngine captures audio data correctly", "[audio]") {
 
 TEST_CASE("AudioEngine writes audio data to file correctly", "[audio]") {
   temp_file_guard temp("testfile1.wav");
-  auto audio_engine = audio::audio_engine(1.0);
+  auto audio_engine = scribe::audio_engine(1.0);
   std::string error_msg;
 
   mock_audio_data data_mock{};
@@ -100,7 +100,7 @@ TEST_CASE("AudioEngine writes audio data to file correctly", "[audio]") {
 TEST_CASE("AudioEngine fails to write audio data to read-only file",
           "[audio]") {
   temp_file_guard temp("testfile2.wav");
-  auto audio_engine = audio::audio_engine(1.0);
+  auto audio_engine = scribe::audio_engine(1.0);
   std::string error_msg;
 
   std::ofstream out(temp.path.string());
@@ -122,7 +122,7 @@ TEST_CASE("AudioEngine fails to write audio data to read-only file",
 
 TEST_CASE("AudioEngine writes configured format to WAV header", "[audio]") {
   temp_file_guard temp("test_format.wav");
-  auto audio_engine = audio::audio_engine(1.0);
+  auto audio_engine = scribe::audio_engine(1.0);
   std::string error_msg;
 
   audio_engine.configure_format(44100.0, 2);
@@ -133,9 +133,9 @@ TEST_CASE("AudioEngine writes configured format to WAV header", "[audio]") {
   REQUIRE(audio_engine.export_audio_data_to_wav(temp.path.string(), error_msg));
 
   std::ifstream file(temp.path, std::ios::binary);
-  wav_header header;
-  file.read(reinterpret_cast<char *>(&header), sizeof(wav_header));
-  REQUIRE(file.gcount() == sizeof(wav_header));
+  scribe::wav_header header;
+  file.read(reinterpret_cast<char *>(&header), sizeof(scribe::wav_header));
+  REQUIRE(file.gcount() == sizeof(scribe::wav_header));
 
   REQUIRE(header.sample_rate == 44100);
   REQUIRE(header.num_channels == 2);
@@ -147,7 +147,7 @@ TEST_CASE("AudioEngine writes configured format to WAV header", "[audio]") {
 TEST_CASE("AudioEngine writes the captured samples after the WAV header",
           "[audio]") {
   temp_file_guard temp("test_payload.wav");
-  auto audio_engine = audio::audio_engine(1.0);
+  auto audio_engine = scribe::audio_engine(1.0);
   std::string error_msg;
 
   audio_engine.configure_format(48000.0, 2);
@@ -161,12 +161,12 @@ TEST_CASE("AudioEngine writes the captured samples after the WAV header",
   REQUIRE(contents.samples == samples);
   REQUIRE(contents.header.sub_chunk2_size == samples.size() * sizeof(float));
   REQUIRE(fs::file_size(temp.path) ==
-          sizeof(wav_header) + samples.size() * sizeof(float));
+          sizeof(scribe::wav_header) + samples.size() * sizeof(float));
 }
 
 TEST_CASE("AudioEngine appends successive captures in order", "[audio]") {
   temp_file_guard temp("test_appends.wav");
-  auto audio_engine = audio::audio_engine(1.0);
+  auto audio_engine = scribe::audio_engine(1.0);
   std::string error_msg;
 
   audio_engine.configure_format(48000.0, 2);
@@ -194,7 +194,7 @@ TEST_CASE("AudioEngine appends successive captures in order", "[audio]") {
 
 TEST_CASE("AudioEngine clear discards the previous recording", "[audio]") {
   temp_file_guard temp("test_clear.wav");
-  auto audio_engine = audio::audio_engine(1.0);
+  auto audio_engine = scribe::audio_engine(1.0);
   std::string error_msg;
 
   audio_engine.configure_format(44100.0, 2);

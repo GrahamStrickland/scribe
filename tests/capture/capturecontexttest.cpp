@@ -41,16 +41,16 @@ private:
 
 // A context with its own ring, set up the way init and startCapture: do.
 struct capture_fixture {
-  capture_context ctx;
+  scribe::capture_context ctx;
 
   capture_fixture(std::uint32_t channels, bool interleaved) {
-    ctx.ring = std::make_unique<capture_context::ring_type>();
+    ctx.ring = std::make_unique<scribe::capture_context::ring_type>();
     ctx.channels = channels;
     ctx.interleaved = interleaved;
     ctx.capturing.store(true);
   }
 
-  capture_context::ring_type &ring() { return *ctx.ring; }
+  scribe::capture_context::ring_type &ring() { return *ctx.ring; }
 
   // Everything written to the ring so far.
   std::vector<float> drain() {

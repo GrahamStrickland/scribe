@@ -5,7 +5,7 @@
 #include <string>
 #include <vector>
 
-namespace audio {
+namespace scribe {
 /// Manages audio data capture and writing audio data to file.
 class audio_engine {
 public:
@@ -54,6 +54,6 @@ private:
   double m_sample_rate = 48000.0;
   uint32_t m_num_channels = 1;
 };
-} // end namespace audio
+} // end namespace scribe
 
 #endif // AUDIO_ENGINE_H

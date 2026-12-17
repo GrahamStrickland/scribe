@@ -7,7 +7,7 @@
 #include "logutil.h"
 #include "wavheader.h"
 
-namespace audio {
+namespace scribe {
 audio_engine::audio_engine(double total_seconds)
     : m_total_seconds{total_seconds == 0.0 ? 3600.0 : total_seconds} {
   scribe_log("audio_engine", "Allocating buffer for " +
@@ -83,4 +83,4 @@ bool audio_engine::export_audio_data_to_wav(const std::string &filename,
 void audio_engine::clear() { m_pcm_buffer.clear(); }
 
 std::size_t audio_engine::size_captured() const { return m_pcm_buffer.size(); }
-} // end namespace audio
+} // end namespace scribe

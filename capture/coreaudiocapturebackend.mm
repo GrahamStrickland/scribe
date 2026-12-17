@@ -7,6 +7,7 @@
 #import "coreaudiocapturebackend.h"
 #import "logutil.h"
 
+namespace scribe {
 // The capture library is built without ARC, so `captureManager` is owned
 // manually: retained by alloc/init in the constructor and released in the
 // destructor.
@@ -127,3 +128,4 @@ void core_audio_capture_backend::on_interrupted(
     std::function<void(std::string)> callback) {
   pimpl->interrupted_callback = std::move(callback);
 }
+} // end namespace scribe

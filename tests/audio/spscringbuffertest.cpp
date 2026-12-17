@@ -18,7 +18,7 @@ template <typename T> std::vector<T> sequence(T first, std::size_t count) {
 
 // Reads everything currently in the ring.
 template <typename T, std::size_t Size>
-std::vector<T> read_all(spsc_ring_buffer<T, Size> &ring) {
+std::vector<T> read_all(scribe::spsc_ring_buffer<T, Size> &ring) {
   std::vector<T> out(Size);
   out.resize(ring.read(out.data(), out.size()));
   return out;
@@ -28,7 +28,7 @@ std::vector<T> read_all(spsc_ring_buffer<T, Size> &ring) {
 // Single-threaded tests
 TEST_CASE("read() on an empty buffer returns zero and leaves the output alone",
           "[spsc_ring_buffer]") {
-  spsc_ring_buffer<int, 8> ring;
+  scribe::spsc_ring_buffer<int, 8> ring;
   std::vector<int> out(4, -1);
 
   REQUIRE(ring.read(out.data(), out.size()) == 0);
@@ -37,7 +37,7 @@ TEST_CASE("read() on an empty buffer returns zero and leaves the output alone",
 }
 
 TEST_CASE("write_available() tracks writes and reads", "[spsc_ring_buffer]") {
-  spsc_ring_buffer<int, 8> ring;
+  scribe::spsc_ring_buffer<int, 8> ring;
   REQUIRE(ring.write_available() == 8);
 
   const auto values = sequence(0, 5);
@@ -51,7 +51,7 @@ TEST_CASE("write_available() tracks writes and reads", "[spsc_ring_buffer]") {
 
 TEST_CASE("Capacity is exactly Size, and write() fails when full",
           "[spsc_ring_buffer]") {
-  spsc_ring_buffer<int, 8> ring;
+  scribe::spsc_ring_buffer<int, 8> ring;
 
   const auto values = sequence(0, 8);
   REQUIRE(ring.write(values.data(), values.size()));
@@ -67,7 +67,7 @@ TEST_CASE("Capacity is exactly Size, and write() fails when full",
 }
 
 TEST_CASE("write() that does not fit writes nothing", "[spsc_ring_buffer]") {
-  spsc_ring_buffer<int, 8> ring;
+  scribe::spsc_ring_buffer<int, 8> ring;
 
   const auto first = sequence(0, 5);
   REQUIRE(ring.write(first.data(), first.size()));
@@ -82,7 +82,7 @@ TEST_CASE("write() that does not fit writes nothing", "[spsc_ring_buffer]") {
 
 TEST_CASE("write() of more than Size items fails on an empty buffer",
           "[spsc_ring_buffer]") {
-  spsc_ring_buffer<int, 8> ring;
+  scribe::spsc_ring_buffer<int, 8> ring;
 
   const auto values = sequence(0, 9);
   REQUIRE_FALSE(ring.write(values.data(), values.size()));
@@ -92,7 +92,7 @@ TEST_CASE("write() of more than Size items fails on an empty buffer",
 
 TEST_CASE("write() and read() of zero items succeed and change nothing",
           "[spsc_ring_buffer]") {
-  spsc_ring_buffer<int, 8> ring;
+  scribe::spsc_ring_buffer<int, 8> ring;
 
   REQUIRE(ring.write(nullptr, 0));
   REQUIRE(ring.write_available() == 8);
@@ -105,7 +105,7 @@ TEST_CASE("write() and read() of zero items succeed and change nothing",
 }
 
 TEST_CASE("Items come out in the order they went in", "[spsc_ring_buffer]") {
-  spsc_ring_buffer<int, 8> ring;
+  scribe::spsc_ring_buffer<int, 8> ring;
 
   const auto first = sequence(0, 3);
   const auto second = sequence(3, 2);
@@ -118,7 +118,7 @@ TEST_CASE("Items come out in the order they went in", "[spsc_ring_buffer]") {
 
 TEST_CASE("read() returns at most max items and keeps the rest",
           "[spsc_ring_buffer]") {
-  spsc_ring_buffer<int, 8> ring;
+  scribe::spsc_ring_buffer<int, 8> ring;
 
   const auto values = sequence(0, 6);
   REQUIRE(ring.write(values.data(), values.size()));
@@ -137,7 +137,7 @@ TEST_CASE("read() returns at most max items and keeps the rest",
 TEST_CASE("Bulk writes and reads that straddle the end of the storage wrap "
           "around correctly",
           "[spsc_ring_buffer]") {
-  spsc_ring_buffer<int, 8> ring;
+  scribe::spsc_ring_buffer<int, 8> ring;
 
   // Move both indices to slot 6, so the next write covers slots 6, 7, 0, 1, 2.
   const auto filler = sequence(-6, 6);
@@ -152,7 +152,7 @@ TEST_CASE("Bulk writes and reads that straddle the end of the storage wrap "
 TEST_CASE("Many writes and reads past the end of the buffer wrap around "
           "correctly",
           "[spsc_ring_buffer]") {
-  spsc_ring_buffer<int, 8> ring;
+  scribe::spsc_ring_buffer<int, 8> ring;
 
   // Chunk sizes 1..7 don't divide 8, so the boundary falls at every offset.
   int next = 0;
@@ -166,7 +166,7 @@ TEST_CASE("Many writes and reads past the end of the buffer wrap around "
 
 TEST_CASE("reserve_write() splits the region at the end of the storage",
           "[spsc_ring_buffer]") {
-  spsc_ring_buffer<int, 8> ring;
+  scribe::spsc_ring_buffer<int, 8> ring;
 
   SECTION("contiguous when it fits before the end") {
     decltype(ring)::write_region region{};
@@ -201,7 +201,7 @@ TEST_CASE("reserve_write() splits the region at the end of the storage",
 
 TEST_CASE("reserve_write() fails without reserving when the items do not fit",
           "[spsc_ring_buffer]") {
-  spsc_ring_buffer<int, 8> ring;
+  scribe::spsc_ring_buffer<int, 8> ring;
 
   const auto values = sequence(0, 6);
   REQUIRE(ring.write(values.data(), values.size()));
@@ -214,7 +214,7 @@ TEST_CASE("reserve_write() fails without reserving when the items do not fit",
 
 TEST_CASE("Reserved items are not readable until commit_write()",
           "[spsc_ring_buffer]") {
-  spsc_ring_buffer<int, 8> ring;
+  scribe::spsc_ring_buffer<int, 8> ring;
 
   decltype(ring)::write_region region{};
   REQUIRE(ring.reserve_write(3, region));
@@ -231,7 +231,7 @@ TEST_CASE("Reserved items are not readable until commit_write()",
 }
 
 TEST_CASE("finished_reading() changes state correctly", "[spsc_ring_buffer]") {
-  spsc_ring_buffer<int, 8> ring;
+  scribe::spsc_ring_buffer<int, 8> ring;
 
   REQUIRE(ring.finished_reading());
   for (int i = 0; i < 8 * 10; ++i) {
@@ -248,7 +248,7 @@ TEST_CASE("SPSC ring buffer write then read returns the same samples",
           "[spsc_ring_buffer]") {
   constexpr std::size_t num_samples = 1024;
   constexpr std::size_t chunk = 16;
-  spsc_ring_buffer<float, 128> ring;
+  scribe::spsc_ring_buffer<float, 128> ring;
 
   std::vector<float> samples;
   for (std::size_t i = 0; i < num_samples; i++) {
@@ -305,7 +305,7 @@ TEST_CASE("Every message arrives exactly once and in order across threads",
   // full and the indices wrap around thousands of times. Chunk sizes vary on
   // both sides so writes and reads straddle the end at every offset.
   constexpr uint64_t num_messages = 100'000;
-  spsc_ring_buffer<uint64_t, 8> ring;
+  scribe::spsc_ring_buffer<uint64_t, 8> ring;
 
   std::atomic<bool> done{false};
 

@@ -2,6 +2,7 @@
 
 #include "capturecontext.h"
 
+namespace scribe {
 void capture_write_input(capture_context &ctx, const AudioBufferList *in) {
   if (!ctx.capturing.load(std::memory_order_acquire)) {
     return;
@@ -64,3 +65,4 @@ void capture_write_input(capture_context &ctx, const AudioBufferList *in) {
   }
   ctx.ring->commit_write(frames * channels);
 }
+} // end namespace scribe

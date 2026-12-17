@@ -10,6 +10,7 @@
 
 #include "permissionstatus.h"
 
+namespace scribe {
 class capture_backend {
 public:
   /// Retrieves the current audio-capture permission state.
@@ -62,4 +63,5 @@ public:
   /// Destroys the audio_manager and release the capture backend.
   virtual ~capture_backend() = default;
 };
+} // end namespace scribe
 #endif // CAPTURE_BACKEND_H
