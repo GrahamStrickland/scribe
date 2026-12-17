@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.24] - 2026-12-17
+
+### Added
+
+- `playback` and `tests` modules to `HeaderFilterRegex` in .clang-tidy
+- `explicit` constructor overload to `audio_manager`
+- `nodiscard` annotiation to all boolean results
+- Namespace `scribe` for all pure C++ code
+
+### Fixed
+
+- Buffer size allocation warnings
+- Fallback logging in `audio_manager` destructor
+- `clang-tidy` CI job
+
+### Changed
+
+- `scribe_log()` to `log()` in `scribe` namespace
+- Cut file name and use path in `audio_manager::write_captured_audio()`
+
 ## [0.0.23] - 2026-12-15
 
 ### Fixed
