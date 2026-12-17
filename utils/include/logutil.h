@@ -13,6 +13,7 @@
 
 #include <os/log.h>
 
+namespace scribe {
 /// Log a message with a specified severity level.
 ///
 /// This function provides a consistent way to log messages across the native
@@ -40,10 +41,10 @@
 /// @param type The severity level of the message (default: OS_LOG_TYPE_DEFAULT)
 ///
 /// Example usage:
-///   scribe_log("AudioCapture", "Starting audio capture");
-///   scribe_log("AudioCapture", "Failed to initialize device",
+///   scribe::log("AudioCapture", "Starting audio capture");
+///   scribe::log("AudioCapture", "Failed to initialize device",
 ///              OS_LOG_TYPE_ERROR);
-void scribe_log(const std::string &component, const std::string &message,
+void log(const std::string &component, const std::string &message,
                 os_log_type_t type = OS_LOG_TYPE_DEFAULT);
-
+} // end namespace scribe
 #endif // LOG_UTIL_H

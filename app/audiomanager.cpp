@@ -39,7 +39,7 @@ bool audio_manager::start_capture() {
   auto success = m_backend->start(error);
 
   if (!success) {
-    scribe_log("audio_manager", error, OS_LOG_TYPE_ERROR);
+    scribe::log("audio_manager", error, OS_LOG_TYPE_ERROR);
     return false;
   }
 
@@ -59,7 +59,7 @@ bool audio_manager::stop_capture() {
   auto success = m_backend->stop(error);
 
   if (!success) {
-    scribe_log("audio_manager", error, OS_LOG_TYPE_ERROR);
+    scribe::log("audio_manager", error, OS_LOG_TYPE_ERROR);
     return false;
   }
 
@@ -76,7 +76,7 @@ bool audio_manager::write_captured_audio(const std::filesystem::path &file,
   ui_error = error_message;
 
   if (!success) {
-    scribe_log("audio_manager", error_message, OS_LOG_TYPE_ERROR);
+    scribe::log("audio_manager", error_message, OS_LOG_TYPE_ERROR);
   }
 
   return success;
@@ -96,7 +96,7 @@ audio_manager::~audio_manager() {
   std::string error;
   if (!m_backend->stop(error)) {
     try {
-      scribe_log("audio_manager", error, OS_LOG_TYPE_ERROR);
+      scribe::log("audio_manager", error, OS_LOG_TYPE_ERROR);
     } catch (...) {
       std::cerr << "audio_manager:" << error << ", unable to log error";
     }

@@ -10,16 +10,16 @@
 namespace scribe {
 audio_engine::audio_engine(double total_seconds)
     : m_total_seconds{total_seconds == 0.0 ? 3600.0 : total_seconds} {
-  scribe_log("audio_engine", "Allocating buffer for " +
+  scribe::log("audio_engine", "Allocating buffer for " +
                                  std::to_string(m_total_seconds) +
                                  "s total audio capture time");
 }
 
 void audio_engine::configure_format(double sample_rate, uint32_t num_channels) {
-  scribe_log("audio_engine",
+  scribe::log("audio_engine",
              "Setting sample rate to " + std::to_string(sample_rate));
   m_sample_rate = sample_rate;
-  scribe_log("audio_engine",
+  scribe::log("audio_engine",
              "Setting number of channels to " + std::to_string(num_channels));
   m_num_channels = num_channels;
 
@@ -30,7 +30,7 @@ void audio_engine::configure_format(double sample_rate, uint32_t num_channels) {
   m_pcm_buffer.reserve(total_samples + safety_padding);
 
   std::size_t total_bytes = m_pcm_buffer.capacity() * sizeof(float);
-  scribe_log("audio_engine",
+  scribe::log("audio_engine",
              "Allocated " + std::to_string(total_bytes) + " bytes");
 }
 
@@ -73,7 +73,7 @@ bool audio_engine::export_audio_data_to_wav(const std::filesystem::path &file,
 
   out_file.close();
 
-  scribe_log("audio_engine", "Wrote audio data (" +
+  scribe::log("audio_engine", "Wrote audio data (" +
                                  std::to_string(data_byte_size) +
                                  " bytes) to file " + file.string());
 

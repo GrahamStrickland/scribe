@@ -64,7 +64,7 @@ void RecordingController::stopRecording() {
     return;
   }
 
-  scribe_log("RecordingController", "Stopping recording");
+  scribe::log("RecordingController", "Stopping recording");
   m_recording = false;
   emit recordingChanged();
   emit saveRequested();
@@ -92,7 +92,7 @@ void RecordingController::beginCapture() {
     return;
   }
 
-  scribe_log("RecordingController",
+  scribe::log("RecordingController",
              "Audio capture authorized - starting recording");
   m_recording = true;
   emit recordingChanged();
