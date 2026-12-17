@@ -1,6 +1,7 @@
-#include <iostream>
 #include <memory>
 #include <string>
+
+#include <os/log.h>
 
 #include "audioengine.h"
 #include "audiomanager.h"
@@ -98,7 +99,9 @@ audio_manager::~audio_manager() {
     try {
       scribe::log("audio_manager", error, OS_LOG_TYPE_ERROR);
     } catch (...) {
-      std::cerr << "audio_manager:" << error << ", unable to log error";
+      os_log_error(OS_LOG_DEFAULT,
+                   "audio_manager: %{public}s, unable to log error",
+                   error.c_str());
     }
   }
 
