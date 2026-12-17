@@ -13,7 +13,7 @@ namespace scribe {
 /// Context structure for the I/O proc of `capture_backend`.
 struct capture_context {
   // 1 << 18 ~= 2.7 s at 48 kHz stereo
-  using ring_type = scribe::spsc_ring_buffer<float, 262144>;
+  using ring_type = scribe::spsc_ring_buffer<float, std::size_t{1} << 18>;
 
   /// Single-producer, single-consumer, lock-free ring buffer for
   /// writing/reading audio data from separate threads without waiting.

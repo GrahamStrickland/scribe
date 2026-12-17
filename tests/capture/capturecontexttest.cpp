@@ -11,7 +11,7 @@
 
 namespace {
 // 1 << 18 ~= 2.7 s at 48 kHz stereo
-constexpr std::size_t ring_size = 262144;
+constexpr std::size_t ring_size = std::size_t{1} << 18;
 
 // An AudioBufferList with room for `count` buffers. The struct declares a
 // single trailing AudioBuffer, so larger lists need their own storage.
