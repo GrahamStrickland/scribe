@@ -7,5 +7,5 @@ Checks: >
   readability-identifier-naming
 CheckOptions:
   readability-identifier-naming.FunctionCase: lower_case
-HeaderFilterRegex: '.*/scribe/(app|audio|capture|utils)/.*'
+HeaderFilterRegex: '.*/scribe/(app|audio|capture|playback|tests|utils)/.*'
 WarningsAsErrors: '*'
