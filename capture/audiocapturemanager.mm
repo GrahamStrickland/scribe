@@ -8,7 +8,7 @@
 
 #import "audiocapturemanager.h"
 #import "capturecontext.h"
-#import "logutil.h"
+#import "logging.h"
 
 // Constants for audio format
 static const UInt32 kPreferredBufferSize =

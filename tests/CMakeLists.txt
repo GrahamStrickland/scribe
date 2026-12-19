@@ -14,9 +14,9 @@ set(CMAKE_CXX_CLANG_TIDY "${_scribe_cxx_clang_tidy}")
 list(APPEND CMAKE_MODULE_PATH ${catch2_SOURCE_DIR}/extras)
 include(Catch)
 
-add_executable(logutil_test utils/logutiltest.mm)
-target_link_libraries(logutil_test Catch2::Catch2WithMain utils)
-catch_discover_tests(logutil_test)
+add_executable(logging_test utils/loggingtest.mm)
+target_link_libraries(logging_test Catch2::Catch2WithMain utils)
+catch_discover_tests(logging_test)
 
 add_executable(time_format_test utils/timeformattest.cpp)
 target_link_libraries(time_format_test Catch2::Catch2WithMain utils)

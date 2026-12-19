@@ -5,7 +5,7 @@
 
 #import "audiocapturemanager.h"
 #import "coreaudiocapturebackend.h"
-#import "logutil.h"
+#import "logging.h"
 
 namespace scribe {
 // The capture library is built without ARC, so `captureManager` is owned

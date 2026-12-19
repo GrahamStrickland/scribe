@@ -1,5 +1,5 @@
 add_library(utils STATIC 
-    ${CMAKE_CURRENT_SOURCE_DIR}/logutil.mm
+    ${CMAKE_CURRENT_SOURCE_DIR}/logging.mm
     ${CMAKE_CURRENT_SOURCE_DIR}/include/timeformat.h
 )
 

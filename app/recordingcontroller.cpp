@@ -2,7 +2,7 @@
 
 #include <QPointer>
 
-#include "logutil.h"
+#include "logging.h"
 #include "recordingcontroller.h"
 
 namespace scribe {

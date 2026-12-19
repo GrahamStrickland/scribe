@@ -1,4 +1,4 @@
-/// logutil.h
+/// logging.h
 /// Logging utility for Scribe.
 ///
 /// Provides a simple logging interface that can be used throughout the native

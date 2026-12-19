@@ -1,7 +1,7 @@
 #include <mutex>
 #include <unordered_map>
 
-#include "logutil.h"
+#include "logging.h"
 
 #ifdef SCRIBE_LOG_STDERR
 

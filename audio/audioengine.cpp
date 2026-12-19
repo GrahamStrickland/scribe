@@ -4,7 +4,7 @@
 #include <iostream>
 
 #include "audioengine.h"
-#include "logutil.h"
+#include "logging.h"
 #include "wavheader.h"
 
 namespace scribe {

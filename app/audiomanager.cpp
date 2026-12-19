@@ -6,7 +6,7 @@
 #include "audioengine.h"
 #include "audiomanager.h"
 #include "coreaudiocapturebackend.h"
-#include "logutil.h"
+#include "logging.h"
 
 namespace scribe {
 audio_manager::audio_manager() {
