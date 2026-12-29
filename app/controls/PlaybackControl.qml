@@ -37,6 +37,14 @@ Item {
         mediaPlayer.setPosition(mediaPlayer.duration);
     }
 
+    function toggle(playing) {
+        if (playing) {
+            playbackControl.mediaPlayer.pause();
+        } else { 
+            playbackControl.mediaPlayer.play();
+        }
+    }
+
     function stop(playing) {
         if (recorder.recording) {
             recorder.stopRecording();
@@ -121,7 +129,7 @@ Item {
                     icon.source: playing ? "../images/circle-pause-solid-full.svg" : "../images/circle-play-solid-full.svg"
                     ToolTip.visible: hovered
                     ToolTip.text: playing ? qsTr("Pause") : qsTr("Play")
-                    onClicked: playing ? playbackControl.mediaPlayer.pause() : playbackControl.mediaPlayer.play()
+                    onClicked: toggle(playing)
                 }
 
                 TransportButton {
@@ -161,21 +169,21 @@ Item {
 
             Shortcut {
                 sequences: ["Home", "Ctrl+Left", "Media Previous"]
-                onActivated: playbackControl.rewindToStart()
                 enabled: playbackControl.playbackEnabled
+                onActivated: playbackControl.rewindToStart()
             }
 
             Shortcut {
                 sequences: ["Left", "Audio Rewind"]
-                onActivated: playbackControl.skipBy(-10000)
                 enabled: playbackControl.playbackEnabled
+                onActivated: playbackControl.skipBy(-10000)
             }
 
             Shortcut {
                 readonly property bool playing: playbackControl.mediaPlayer.playbackState === MediaPlayer.PlayingState
                 sequences: ["Space", "Media Toggle Play Pause", "Media Play", "Media Pause"]
-                onActivated: playing ? playbackControl.mediaPlayer.pause() : playbackControl.mediaPlayer.play()
                 enabled: playbackControl.playbackEnabled
+                onActivated: toggle(playing)
             }
 
             Shortcut {
@@ -186,20 +194,20 @@ Item {
 
             Shortcut {
                 sequences: ["Right", "Audio Forward"]
-                onActivated: playbackControl.skipBy(10000)
                 enabled: playbackControl.playbackEnabled
+                onActivated: playbackControl.skipBy(10000)
             }
 
             Shortcut {
                 sequences: ["End", "Ctrl+Right", "Media Next"]
-                onActivated: playbackControl.fastForwardToEnd()
                 enabled: playbackControl.playbackEnabled
+                onActivated: playbackControl.fastForwardToEnd()
             }
 
             Shortcut {
                 sequences: ["M", "Media Mute"]
-                onActivated: audioControl.toggleMute()
                 enabled: playbackControl.playbackEnabled
+                onActivated: audioControl.toggleMute()
             }
 
             AudioControl {
