@@ -37,11 +37,15 @@ Item {
         mediaPlayer.setPosition(mediaPlayer.duration);
     }
 
-    function stop() {
+    function stop(playing) {
         if (recorder.recording) {
             recorder.stopRecording();
         } else {
-            mediaPlayer.stop();
+            if (playing) {
+                rewindToStart();
+            } else {
+                mediaPlayer.stop();
+            }
         }
     }
 
@@ -121,11 +125,12 @@ Item {
                 }
 
                 TransportButton {
+                    readonly property bool playing: playbackControl.mediaPlayer.playbackState === MediaPlayer.PlayingState
                     enabled: !playbackControl.recorder.recording
                     icon.source: "../images/circle-stop-solid-full.svg"
                     ToolTip.visible: hovered
                     ToolTip.text: qsTr("Stop")
-                    onClicked: playbackControl.stop()
+                    onClicked: playbackControl.stop(playing)
                 }
 
                 TransportButton {
@@ -174,8 +179,9 @@ Item {
             }
 
             Shortcut {
+                readonly property bool playing: playbackControl.mediaPlayer.playbackState === MediaPlayer.PlayingState
                 sequences: ["Return", "Media Stop", "Ctrl+."]
-                onActivated: playbackControl.stop()
+                onActivated: playbackControl.stop(playing)
             }
 
             Shortcut {
