@@ -40,7 +40,7 @@ Item {
     function toggle(playing) {
         if (playing) {
             playbackControl.mediaPlayer.pause();
-        } else { 
+        } else {
             playbackControl.mediaPlayer.play();
         }
     }
