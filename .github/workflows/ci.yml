@@ -15,21 +15,21 @@ env:
 jobs:
   format:
     name: Format
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@v7
 
     - name: Install clang-format
-      run: brew install clang-format
+      run: sudo apt install clang-format=18.1.3
 
     - name: Install Qt
       uses: jurplel/install-qt-action@v4
       with:
         version: ${{env.QT_VERSION}}
-        host: mac
+        host: linux
         target: desktop
-        arch: clang_64
+        arch: linux_gcc_64
         modules: qtmultimedia
         cache: true
 
@@ -55,7 +55,7 @@ jobs:
     runs-on: macos-latest
 
     steps:
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@v7
 
     - name: Install LLVM
       run: brew install llvm
@@ -81,7 +81,7 @@ jobs:
     runs-on: macos-latest
 
     steps:
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@v7
 
     - name: Install Qt
       uses: jurplel/install-qt-action@v4
@@ -108,7 +108,7 @@ jobs:
     runs-on: macos-latest
 
     steps:
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@v7
 
     - name: Install Qt
       uses: jurplel/install-qt-action@v4
@@ -141,7 +141,7 @@ jobs:
     runs-on: macos-latest
 
     steps:
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@v7
 
     - name: Install Qt
       uses: jurplel/install-qt-action@v4
