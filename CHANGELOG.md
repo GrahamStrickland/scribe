@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.25] - 2026-12-30
+
+### Changed
+
+- Fixed behaviour of pressing stop while playing
+- Split capture code for writes/reads into `common/` and `macos/` for testability
+
 ## [0.0.24] - 2026-12-17
 
 ### Added
