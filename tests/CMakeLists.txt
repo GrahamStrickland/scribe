@@ -16,43 +16,62 @@ include(Catch)
 
 add_executable(logging_test utils/loggingtest.mm)
 target_link_libraries(logging_test Catch2::Catch2WithMain utils)
-catch_discover_tests(logging_test)
+catch_discover_tests(logging_test ADD_TAGS_AS_LABELS)
 
 add_executable(time_format_test utils/timeformattest.cpp)
 target_link_libraries(time_format_test Catch2::Catch2WithMain utils)
-catch_discover_tests(time_format_test)
+catch_discover_tests(time_format_test ADD_TAGS_AS_LABELS)
 
 add_executable(audio_test audio/audiotest.cpp)
 target_link_libraries(audio_test Catch2::Catch2WithMain audio)
-catch_discover_tests(audio_test)
+catch_discover_tests(audio_test ADD_TAGS_AS_LABELS)
 
 add_executable(spsc_ring_buffer_test audio/spscringbuffertest.cpp)
 target_link_libraries(spsc_ring_buffer_test Catch2::Catch2WithMain audio)
-catch_discover_tests(spsc_ring_buffer_test)
+catch_discover_tests(spsc_ring_buffer_test ADD_TAGS_AS_LABELS)
 
-add_executable(audio_capture_manager_test capture/audiocapturemanagertest.mm)
-target_link_libraries(audio_capture_manager_test Catch2::Catch2WithMain capture)
-catch_discover_tests(audio_capture_manager_test)
-
-add_executable(capture_context_test capture/capturecontexttest.cpp)
+add_executable(capture_context_test
+    capture/common/capturecontexttest.cpp
+    capture/common/capturedraintest.cpp
+)
+target_include_directories(capture_context_test PRIVATE
+    ${PROJECT_SOURCE_DIR}/capture/common
+)
 target_link_libraries(capture_context_test Catch2::Catch2WithMain capture)
-catch_discover_tests(capture_context_test)
+catch_discover_tests(capture_context_test ADD_TAGS_AS_LABELS)
+
+add_executable(capture_adapter_test capture/macos/captureadaptertest.mm)
+target_include_directories(capture_adapter_test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/capture/common
+    ${PROJECT_SOURCE_DIR}/capture/common
+    ${PROJECT_SOURCE_DIR}/capture/macos
+)
+target_link_libraries(capture_adapter_test Catch2::Catch2WithMain capture)
+catch_discover_tests(capture_adapter_test ADD_TAGS_AS_LABELS)
+
+add_executable(audio_capture_manager_test capture/macos/audiocapturemanagertest.mm)
+target_include_directories(audio_capture_manager_test PRIVATE
+    ${PROJECT_SOURCE_DIR}/capture/common
+    ${PROJECT_SOURCE_DIR}/capture/macos
+)
+target_link_libraries(audio_capture_manager_test Catch2::Catch2WithMain capture)
+catch_discover_tests(audio_capture_manager_test ADD_TAGS_AS_LABELS)
 
 add_executable(playback_test playback/playbacktest.cpp)
 target_link_libraries(playback_test Catch2::Catch2WithMain playback)
-catch_discover_tests(playback_test)
+catch_discover_tests(playback_test ADD_TAGS_AS_LABELS)
 
 # App (QML UI) tests
 # support/ holds the fake capture backend and WAV helpers shared by these tests.
 add_executable(audio_manager_test app/audiomanagertest.cpp)
 target_include_directories(audio_manager_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/support)
 target_link_libraries(audio_manager_test Catch2::Catch2WithMain scribe_lib)
-catch_discover_tests(audio_manager_test)
+catch_discover_tests(audio_manager_test ADD_TAGS_AS_LABELS)
 
 add_executable(recording_controller_test app/recordingcontrollertest.cpp)
 target_include_directories(recording_controller_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/support)
 target_link_libraries(recording_controller_test Catch2::Catch2WithMain scribe_lib)
-catch_discover_tests(recording_controller_test)
+catch_discover_tests(recording_controller_test ADD_TAGS_AS_LABELS)
 
 # Loads the full ScribeUI module offscreen to catch QML errors at test time.
 add_executable(qml_load_test app/qmlloadtest.cpp)
@@ -67,4 +86,5 @@ target_link_libraries(qml_load_test
 )
 catch_discover_tests(qml_load_test
     PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_MEDIA_BACKEND=darwin"
+    ADD_TAGS_AS_LABELS
 )

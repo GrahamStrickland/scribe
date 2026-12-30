@@ -363,7 +363,7 @@ TEST_CASE("AudioCaptureManager delivers recorded audio, and each recording "
     run_main_loop_for(take_seconds);
 
     // Audio arrives while recording, not only from the final drain in
-    // stopCapture:, so the drain timer is running.
+    // stopCapture:, so the drain thread is running.
     REQUIRE(events->takes.size() == 1);
     REQUIRE(events->takes[0].samples > 0);
 

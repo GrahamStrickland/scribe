@@ -170,4 +170,4 @@ jobs:
       working-directory: ${{github.workspace}}/build-tsan
       env:
         TSAN_OPTIONS: halt_on_error=1
-      run: ctest --repeat until-fail:10 -R 'spsc_ring_buffer|capture_context'
+      run: ctest --no-tests=error --repeat until-fail:10 -L 'spsc_ring_buffer|capture_write|capture_drain'

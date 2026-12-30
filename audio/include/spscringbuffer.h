@@ -114,5 +114,5 @@ private:
   // Contiguous memory layout
   std::vector<T> m_buffer;
 };
-#endif // SPSC_RING_BUFFER_H
 } // end namespace scribe
+#endif // SPSC_RING_BUFFER_H

@@ -5,8 +5,6 @@
 #include <cstdint>
 #include <memory>
 
-#include <CoreAudio/CoreAudioTypes.h>
-
 #include "spscringbuffer.h"
 
 namespace scribe {
@@ -49,11 +47,11 @@ struct capture_context {
   std::atomic<std::uint64_t> malformed{0};
 };
 
-/// Copies the tap's samples from one I/O proc callback into `ctx.ring` as
-/// interleaved floats. Each callback is written whole or not at all.
-/// A full ring increments `ctx.overruns` and unexpected input increments
-/// `ctx.malformed.
-void capture_write_input(capture_context &ctx, const AudioBufferList *in);
+// Thread: producer only (the platform's audio callback). Wait-free.
+void capture_write_interleaved(capture_context &ctx, const float *samples,
+                               std::size_t frames);
+void capture_write_planar(capture_context &ctx, const float *const *channels,
+                          std::size_t frames);
 
 } // end namespace scribe
 #endif // CAPTURE_CONTEXT_H

@@ -7,19 +7,18 @@
 #import <CoreAudio/CoreAudio.h>
 
 #import "audiocapturemanager.h"
+#import "captureadapter.h"
 #import "capturecontext.h"
+#import "capturedrain.h"
 #import "logging.h"
 
 // Constants for audio format
 static const UInt32 kPreferredBufferSize =
     4096; // Added preferred buffer size (samples)
-static const std::size_t kBaseDrainBufferSize = 8192;
 
 // Constants for device monitoring
 static const UInt32 kDeviceChangeScope = kAudioObjectPropertyScopeGlobal;
 static const UInt32 kDeviceChangeElement = kAudioObjectPropertyElementMain;
-static const UInt64 kDrainTimerInterval = 50 * NSEC_PER_MSEC;
-static const UInt64 kDrainTimerLeeway = 10 * NSEC_PER_MSEC;
 
 @interface AudioCaptureManager () {
 }
@@ -43,10 +42,10 @@ static const UInt64 kDrainTimerLeeway = 10 * NSEC_PER_MSEC;
 
   // Dispatch handling
   dispatch_queue_t _audioQueue;
-  dispatch_queue_t _drainQueue; // Serial queue read by timer only
-  dispatch_source_t _drainTimer;
+
+  // Write/read handling
   std::unique_ptr<scribe::capture_context> _ctx;
-  std::vector<float> _drainBuffer;
+  std::unique_ptr<scribe::capture_drain> _drain;
 
   // Callback for target audio format configuration
   void (^_audioFormatCallback)(Float64, UInt32);
@@ -76,16 +75,13 @@ static AudioCaptureManager *sharedInstance = nil;
     // Initialize audio properties
     _audioQueue = dispatch_queue_create("audio-capture-manager-queue",
                                         DISPATCH_QUEUE_SERIAL);
-    _drainQueue = dispatch_queue_create("audio-capture-drain-queue",
-                                        DISPATCH_QUEUE_SERIAL);
-    // _drainTimer is created by startDrainTimer and released by
-    // stopDrainTimer, so it exists only while capturing.
-    _drainTimer = NULL;
 
     _aggregateDeviceID = kAudioDeviceUnknown;
     _deviceProcID = NULL;
     _ctx = std::make_unique<scribe::capture_context>();
     _ctx->ring = std::make_unique<scribe::capture_context::ring_type>();
+
+    _drain = std::make_unique<scribe::capture_drain>(*_ctx);
 
     if ([self checkTCCPermission:@"kTCCServiceAudioCapture"] == 0) {
       NSError *error = nil;
@@ -117,8 +113,6 @@ static AudioCaptureManager *sharedInstance = nil;
   _audioFormatCallback = nil;
   [_audioDataCallback release];
   _audioDataCallback = nil;
-
-  dispatch_release(_drainQueue);
 
   if (_tccHandle) {
     scribe::log("AudioCaptureManager", "Closing TCC framework handle");
@@ -217,7 +211,7 @@ static AudioCaptureManager *sharedInstance = nil;
     return NO;
   }
 
-  // Queued on the main thread ahead of any audio data: the drain timer, which
+  // Queued on the main thread ahead of any audio data: the drain thread, which
   // delivers audio to the main queue, only starts below, so every data block
   // lands behind this one. The callback is captured instead of self so a
   // pending block never keeps self alive.
@@ -233,7 +227,7 @@ static AudioCaptureManager *sharedInstance = nil;
 
   scribe::log("AudioCaptureManager", "Audio capture started successfully");
 
-  [self startDrainTimer];
+  [self startDrain];
 
   return YES;
 }
@@ -246,7 +240,7 @@ static AudioCaptureManager *sharedInstance = nil;
   scribe::log("AudioCaptureManager", "Stopping audio capture");
 
   // Stop the device first. If this fails, capture is still running, so the
-  // drain timer must keep running too.
+  // drain thread must keep running too.
   if (_deviceProcID != NULL) {
     OSStatus status = AudioDeviceStop(_aggregateDeviceID, _deviceProcID);
     if (status != noErr) {
@@ -266,7 +260,7 @@ static AudioCaptureManager *sharedInstance = nil;
   // now can the final drain empty the ring: draining earlier would leave the
   // last callback in it, to be delivered at the start of the next recording.
   _ctx->capturing.store(false, std::memory_order_release);
-  [self stopDrainTimer];
+  [self stopDrain];
 
   if (_deviceProcID != NULL) {
     OSStatus status =
@@ -316,50 +310,18 @@ handle_audio_device_io_proc(AudioDeviceID, const AudioTimeStamp *,
   return noErr;
 }
 
-- (void)startDrainTimer {
-  _drainBuffer.assign(kBaseDrainBufferSize * _ctx->channels, 0.0f);
-
-  _drainTimer =
-      dispatch_source_create(DISPATCH_SOURCE_TYPE_TIMER, 0, 0, _drainQueue);
-  dispatch_source_set_timer(_drainTimer, DISPATCH_TIME_NOW, kDrainTimerInterval,
-                            kDrainTimerLeeway);
-  dispatch_source_set_event_handler(_drainTimer, ^{
-    [self drainAudio];
-  });
-
-  dispatch_activate(_drainTimer);
-}
-
-- (void)stopDrainTimer {
-  if (!_drainTimer) {
-    return;
-  }
-
-  dispatch_source_cancel(_drainTimer);
-  dispatch_release(_drainTimer);
-  _drainTimer = NULL;
-
-  // Runs after any handler still in progress and picks up whatever the I/O
-  // proc wrote before AudioDeviceStop returned.
-  dispatch_sync(_drainQueue, ^{
-    [self drainAudio];
-  });
-}
-
 // Not in the public header. The tests use it to check that stopCapture:
 // leaves nothing behind for the next recording.
 - (BOOL)ringIsEmpty {
   return _ctx->ring->finished_reading();
 }
 
-- (void)drainAudio {
-  @autoreleasepool {
-    std::size_t n;
-    while ((n = _ctx->ring->read(_drainBuffer.data(), _drainBuffer.size())) >
-           0) {
-      // Copy now: the next read overwrites _drainBuffer.
-      NSData *audioData = [[NSData alloc] initWithBytes:_drainBuffer.data()
-                                                 length:n * sizeof(float)];
+- (void)startDrain {
+  [self retain];
+  _drain->start([self](std::span<const float> samples) {
+    @autoreleasepool {
+      NSData *audioData = [[NSData alloc] initWithBytes:samples.data()
+                                                 length:samples.size_bytes()];
       dispatch_async(dispatch_get_main_queue(), ^{
         if (_audioDataCallback) {
           _audioDataCallback(audioData);
@@ -367,7 +329,12 @@ handle_audio_device_io_proc(AudioDeviceID, const AudioTimeStamp *,
       });
       [audioData release];
     }
-  }
+  });
+}
+
+- (void)stopDrain {
+  _drain->stop();
+  [self release];
 }
 
 // Audio Setup Methods
