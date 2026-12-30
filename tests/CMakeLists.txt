@@ -32,7 +32,10 @@ target_link_libraries(time_format_test Catch2::Catch2WithMain utils)
 catch_discover_tests(time_format_test ADD_TAGS_AS_LABELS)
 
 add_executable(spsc_ring_buffer_test utils/spscringbuffertest.cpp)
-target_link_libraries(spsc_ring_buffer_test Catch2::Catch2WithMain audio)
+target_include_directories(spsc_ring_buffer_test PRIVATE
+    ${PROJECT_SOURCE_DIR}/utils/include
+)
+target_link_libraries(spsc_ring_buffer_test Catch2::Catch2WithMain)
 catch_discover_tests(spsc_ring_buffer_test ADD_TAGS_AS_LABELS)
 
 add_executable(audio_test audio/audiotest.cpp)

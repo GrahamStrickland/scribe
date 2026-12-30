@@ -22,5 +22,8 @@ target_compile_features(capture PUBLIC cxx_std_26)
 target_include_directories(capture 
     PUBLIC  ${CMAKE_CURRENT_SOURCE_DIR}/include
     PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/common
-            ${CMAKE_CURRENT_SOURCE_DIR}/macos
 )
+
+if(APPLE)
+    target_include_directories(capture PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/macos)
+endif()
