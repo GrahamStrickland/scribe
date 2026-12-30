@@ -14,10 +14,15 @@ target_include_directories(capture
             ${CMAKE_CURRENT_SOURCE_DIR}/macos
 )
 
+if (APPLE)
+    target_link_libraries(capture PRIVATE
+        "-framework CoreAudio"
+        "-framework Foundation"
+        "-framework CoreFoundation"
+    )
+endif()
+
 target_link_libraries(capture PUBLIC
-    "-framework CoreAudio"
-    "-framework Foundation"
-    "-framework CoreFoundation"
     utils
     audio
 )

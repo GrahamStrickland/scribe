@@ -70,30 +70,39 @@ add_executable(playback_test playback/playbacktest.cpp)
 target_link_libraries(playback_test Catch2::Catch2WithMain playback)
 catch_discover_tests(playback_test ADD_TAGS_AS_LABELS)
 
-# App (QML UI) tests
-# support/ holds the fake capture backend and WAV helpers shared by these tests.
-add_executable(audio_manager_test app/audiomanagertest.cpp)
-target_include_directories(audio_manager_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/support)
-target_link_libraries(audio_manager_test Catch2::Catch2WithMain scribe_lib)
-catch_discover_tests(audio_manager_test ADD_TAGS_AS_LABELS)
+if(SCRIBE_BUILD_APP)
+    # App (QML UI) tests
+    # support/ holds the fake capture backend and WAV helpers shared by these tests.
+    add_executable(audio_manager_test app/audiomanagertest.cpp)
+    target_include_directories(audio_manager_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/support)
+    target_link_libraries(audio_manager_test Catch2::Catch2WithMain scribe_lib)
+    catch_discover_tests(audio_manager_test ADD_TAGS_AS_LABELS)
 
-add_executable(recording_controller_test app/recordingcontrollertest.cpp)
-target_include_directories(recording_controller_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/support)
-target_link_libraries(recording_controller_test Catch2::Catch2WithMain scribe_lib)
-catch_discover_tests(recording_controller_test ADD_TAGS_AS_LABELS)
+    add_executable(recording_controller_test app/recordingcontrollertest.cpp)
+    target_include_directories(recording_controller_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/support)
+    target_link_libraries(recording_controller_test Catch2::Catch2WithMain scribe_lib)
+    catch_discover_tests(recording_controller_test ADD_TAGS_AS_LABELS)
 
-# Loads the full ScribeUI module offscreen to catch QML errors at test time.
-add_executable(qml_load_test app/qmlloadtest.cpp)
-target_link_libraries(qml_load_test
-    Catch2::Catch2WithMain
-    scribe_libplugin
-    Qt6::Gui
-    Qt6::Quick
-    Qt6::QuickControls2
-    Qt6::Svg
-    Qt6::Multimedia
-)
-catch_discover_tests(qml_load_test
-    PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_MEDIA_BACKEND=darwin"
-    ADD_TAGS_AS_LABELS
-)
+    # Loads the full ScribeUI module offscreen to catch QML errors at test time.
+    add_executable(qml_load_test app/qmlloadtest.cpp)
+    target_link_libraries(qml_load_test
+        Catch2::Catch2WithMain
+        scribe_libplugin
+        Qt6::Gui
+        Qt6::Quick
+        Qt6::QuickControls2
+        Qt6::Svg
+        Qt6::Multimedia
+    )
+    if(APPLE)
+        catch_discover_tests(qml_load_test
+            PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_MEDIA_BACKEND=darwin"
+            ADD_TAGS_AS_LABELS
+        )
+    else()
+        catch_discover_tests(qml_load_test
+            PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+            ADD_TAGS_AS_LABELS
+        )
+    endif()
+endif()

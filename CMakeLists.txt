@@ -1,18 +1,28 @@
-cmake_minimum_required(VERSION 3.24)
+cmake_minimum_required(VERSION 3.25)
 project(Scribe 
-    VERSION 0.0.25
+    VERSION 0.0.26
     DESCRIPTION "Audio loopback and replay application for transcription"
     HOMEPAGE_URL "https://github.com/GrahamStrickland/scribe"
-    LANGUAGES CXX OBJCXX
+    LANGUAGES CXX
 )
 
-set(CMAKE_EXPORT_COMPILE_COMMANDS on)
+if(APPLE)
+    enable_language(OBJCXX)
+endif()
+
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_CXX_STANDARD 26)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
-    set(CMAKE_CXX_FLAGS "-std=c++26 -Wall -Wextra -Werror -Wdocumentation -Wdocumentation-unknown-command")
+    add_compile_options(-Wall -Wextra -Werror
+        -Wdocumentation -Wdocumentation-unknown-command)
+elseif(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    add_compile_options(-Wall -Wextra -Werror)
 endif()
+
+option(SCRIBE_BUILD_APP "Configures with Qt for the full application build" ON)
 
 option(ENABLE_CLANG_TIDY "Run clang-tidy during compilation" OFF)
 
@@ -59,17 +69,19 @@ endif()
 
 include(CTest)
 
-# Qt is found here so its imported targets are visible to both app/ and tests/.
-find_package(Qt6 6.12 REQUIRED COMPONENTS
-    Core
-    Gui
-    Qml
-    Quick
-    QuickControls2
-    Svg
-    Multimedia
-)
-qt_standard_project_setup(REQUIRES 6.12)
+if(SCRIBE_BUILD_APP)
+    # Qt is found here so its imported targets are visible to both app/ and tests/.
+    find_package(Qt6 6.12 REQUIRED COMPONENTS
+        Core
+        Gui
+        Qml
+        Quick
+        QuickControls2
+        Svg
+        Multimedia
+    )
+    qt_standard_project_setup(REQUIRES 6.12)
+endif()
 
 # Libraries
 add_subdirectory(utils)
@@ -77,8 +89,10 @@ add_subdirectory(audio)
 add_subdirectory(capture)
 add_subdirectory(playback)
 
+if(SCRIBE_BUILD_APP)
 # Executable
-add_subdirectory(app)
+    add_subdirectory(app)
+endif()
 
 # Tests
 if(BUILD_TESTING)

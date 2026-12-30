@@ -55,7 +55,7 @@ void log(const std::string_view component, const std::string_view message,
   bool write_stderr = true;
 #else
   bool write_stderr = false;
-#endif
+#endif // defined(SCRIBE_LOG_STDERR) || !defined(__APPLE__)
 
 #ifdef __APPLE__
   try {

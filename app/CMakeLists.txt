@@ -12,10 +12,6 @@ add_library(scribe_lib STATIC
 target_include_directories(scribe_lib PUBLIC include)
 target_link_libraries(scribe_lib
     PUBLIC audio capture utils Qt6::Core Qt6::Qml
-    PRIVATE "-framework AVFoundation"
-)
-target_compile_options(scribe_lib PRIVATE
-    $<$<COMPILE_LANGUAGE:OBJCXX>:-fobjc-arc>
 )
 
 qt_add_qml_module(scribe_lib
@@ -40,9 +36,7 @@ qt_add_qml_module(scribe_lib
         images/volume.svg
 )
 
-qt_add_executable(Scribe MACOSX_BUNDLE
-    ${CMAKE_CURRENT_SOURCE_DIR}/main.cpp
-)
+qt_add_executable(Scribe ${CMAKE_CURRENT_SOURCE_DIR}/main.cpp)
 target_compile_definitions(Scribe PRIVATE
     APP_VERSION="${PROJECT_VERSION}"
 )
@@ -56,6 +50,7 @@ target_link_libraries(Scribe PRIVATE
     Qt6::Multimedia
 )
 
+if(APPLE)
 set_target_properties(Scribe PROPERTIES
     MACOSX_BUNDLE TRUE
     MACOSX_BUNDLE_INFO_PLIST ${CMAKE_CURRENT_SOURCE_DIR}/Info.plist.in
@@ -64,6 +59,7 @@ set_target_properties(Scribe PROPERTIES
     MACOSX_BUNDLE_BUNDLE_VERSION "${PROJECT_VERSION}"
     MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}"
 )
+endif()
 
 install(TARGETS Scribe
     BUNDLE DESTINATION .

@@ -642,8 +642,7 @@ handle_audio_device_io_proc(AudioDeviceID, const AudioTimeStamp *,
 
   // Create block for device changes.
   __block AudioCaptureManager *blockSelf = self;
-  _deviceChangeListener = [^(UInt32 inNumberAddresses,
-                             const AudioObjectPropertyAddress *inAddresses) {
+  _deviceChangeListener = [^(UInt32, const AudioObjectPropertyAddress *) {
     [blockSelf handleDeviceChange];
   } copy];
 
