@@ -138,27 +138,18 @@ jobs:
 
   thread-sanitizer:
     name: ThreadSanitizer
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
 
     steps:
     - uses: actions/checkout@v7
 
-    - name: Install Qt
-      uses: jurplel/install-qt-action@v4
-      with:
-        version: ${{env.QT_VERSION}}
-        host: mac
-        target: desktop
-        arch: clang_64
-        modules: qtmultimedia
-        cache: true
-
     - name: Configure CMake with ThreadSanitizer
       run: >
-        cmake -B ${{github.workspace}}/build-tsan
+        -CXX=clang++ cmake -B ${{github.workspace}}/build-tsan
         -DCMAKE_BUILD_TYPE=Debug
         -DSCRIBE_ENABLE_TSAN=ON
         -DCMAKE_PREFIX_PATH=$QT_ROOT_DIR
+        -DSCRIBE_BUILD_APP=OFF
 
     # Only the lock-free code is checked: Qt itself isn't built with TSan, so
     # tests that go through Qt's threads would report false positives.

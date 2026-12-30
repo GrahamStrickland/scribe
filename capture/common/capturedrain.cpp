@@ -1,4 +1,5 @@
 #include <chrono>
+#include <string>
 
 #include "capturecontext.h"
 #include "capturedrain.h"

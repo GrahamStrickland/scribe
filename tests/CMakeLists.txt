@@ -52,22 +52,24 @@ target_include_directories(capture_context_test PRIVATE
 target_link_libraries(capture_context_test Catch2::Catch2WithMain capture)
 catch_discover_tests(capture_context_test ADD_TAGS_AS_LABELS)
 
-add_executable(capture_adapter_test capture/macos/captureadaptertest.mm)
-target_include_directories(capture_adapter_test PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}/capture/common
-    ${PROJECT_SOURCE_DIR}/capture/common
-    ${PROJECT_SOURCE_DIR}/capture/macos
-)
-target_link_libraries(capture_adapter_test Catch2::Catch2WithMain capture)
-catch_discover_tests(capture_adapter_test ADD_TAGS_AS_LABELS)
+if(APPLE)
+    add_executable(capture_adapter_test capture/macos/captureadaptertest.mm)
+    target_include_directories(capture_adapter_test PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/capture/common
+        ${PROJECT_SOURCE_DIR}/capture/common
+        ${PROJECT_SOURCE_DIR}/capture/macos
+    )
+    target_link_libraries(capture_adapter_test Catch2::Catch2WithMain capture)
+    catch_discover_tests(capture_adapter_test ADD_TAGS_AS_LABELS)
 
-add_executable(audio_capture_manager_test capture/macos/audiocapturemanagertest.mm)
-target_include_directories(audio_capture_manager_test PRIVATE
-    ${PROJECT_SOURCE_DIR}/capture/common
-    ${PROJECT_SOURCE_DIR}/capture/macos
-)
-target_link_libraries(audio_capture_manager_test Catch2::Catch2WithMain capture)
-catch_discover_tests(audio_capture_manager_test ADD_TAGS_AS_LABELS)
+    add_executable(audio_capture_manager_test capture/macos/audiocapturemanagertest.mm)
+    target_include_directories(audio_capture_manager_test PRIVATE
+        ${PROJECT_SOURCE_DIR}/capture/common
+        ${PROJECT_SOURCE_DIR}/capture/macos
+    )
+    target_link_libraries(audio_capture_manager_test Catch2::Catch2WithMain capture)
+    catch_discover_tests(audio_capture_manager_test ADD_TAGS_AS_LABELS)
+endif()
 
 add_executable(playback_test playback/playbacktest.cpp)
 target_link_libraries(playback_test Catch2::Catch2WithMain playback)
