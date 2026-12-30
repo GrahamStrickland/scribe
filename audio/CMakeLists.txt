@@ -1,6 +1,6 @@
 add_library(audio STATIC ${CMAKE_CURRENT_SOURCE_DIR}/audioengine.cpp)
 
-target_compile_features(audio PUBLIC cxx_std_23)
+target_compile_features(audio PUBLIC cxx_std_26)
 
 target_link_libraries(audio PUBLIC utils)
 

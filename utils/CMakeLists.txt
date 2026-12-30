@@ -1,16 +1,25 @@
-add_library(utils STATIC 
-    ${CMAKE_CURRENT_SOURCE_DIR}/logging.mm
-    ${CMAKE_CURRENT_SOURCE_DIR}/include/timeformat.h
-)
+if(APPLE)
+    add_library(utils STATIC 
+        ${CMAKE_CURRENT_SOURCE_DIR}/logging.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/macos/macos_logging.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/include/timeformat.h
+    )
+else() 
+    add_library(utils STATIC 
+        ${CMAKE_CURRENT_SOURCE_DIR}/logging.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/include/timeformat.h
+    )
+endif()
 
-target_compile_features(utils PUBLIC cxx_std_23)
+target_compile_features(utils PUBLIC cxx_std_26)
 
 target_include_directories(utils PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
-target_link_libraries(utils PUBLIC "-framework Foundation")
+if(APPLE)
+    target_include_directories(utils PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/macos)
+endif()
 
-# os_log does not write to the terminal, so mirror log messages to stderr for
-# local development. Enabled automatically for Debug builds, or explicitly via
+# Enabled automatically for Debug builds, or explicitly via
 # -DSCRIBE_LOG_STDERR=ON.
 option(SCRIBE_LOG_STDERR "Mirror Scribe log output to stderr" OFF)
 target_compile_definitions(utils PRIVATE

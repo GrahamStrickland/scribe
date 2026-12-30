@@ -1,8 +1,6 @@
 #include <memory>
 #include <string>
 
-#include <os/log.h>
-
 #include "audioengine.h"
 #include "audiomanager.h"
 #include "coreaudiocapturebackend.h"
@@ -10,7 +8,7 @@
 
 namespace scribe {
 audio_manager::audio_manager() {
-  // TODO(1.2): Figure out a way to set thisdynamically or use a sensible
+  // TODO(1.2): Figure out a way to set this dynamically or use a sensible
   // default
   m_audio_engine = new scribe::audio_engine(3600.0);
   m_backend = std::make_unique<core_audio_capture_backend>();
@@ -18,7 +16,7 @@ audio_manager::audio_manager() {
 }
 
 audio_manager::audio_manager(std::unique_ptr<capture_backend> backend) {
-  // TODO(1.2): Figure out a way to set thisdynamically or use a sensible
+  // TODO(1.2): Figure out a way to set this dynamically or use a sensible
   // default
   m_audio_engine = new scribe::audio_engine(3600.0);
   m_backend = std::move(backend);
@@ -40,7 +38,7 @@ bool audio_manager::start_capture() {
   auto success = m_backend->start(error);
 
   if (!success) {
-    scribe::log("audio_manager", error, OS_LOG_TYPE_ERROR);
+    scribe::log("audio_manager", error, scribe::log_level::error);
     return false;
   }
 
@@ -60,7 +58,7 @@ bool audio_manager::stop_capture() {
   auto success = m_backend->stop(error);
 
   if (!success) {
-    scribe::log("audio_manager", error, OS_LOG_TYPE_ERROR);
+    scribe::log("audio_manager", error, scribe::log_level::error);
     return false;
   }
 
@@ -77,7 +75,7 @@ bool audio_manager::write_captured_audio(const std::filesystem::path &file,
   ui_error = error_message;
 
   if (!success) {
-    scribe::log("audio_manager", error_message, OS_LOG_TYPE_ERROR);
+    scribe::log("audio_manager", error_message, scribe::log_level::error);
   }
 
   return success;
@@ -96,13 +94,7 @@ void audio_manager::connect_backend() {
 audio_manager::~audio_manager() {
   std::string error;
   if (!m_backend->stop(error)) {
-    try {
-      scribe::log("audio_manager", error, OS_LOG_TYPE_ERROR);
-    } catch (...) {
-      os_log_error(OS_LOG_DEFAULT,
-                   "audio_manager: %{public}s, unable to log error",
-                   error.c_str());
-    }
+    scribe::log("audio_manager", error, scribe::log_level::error);
   }
 
   m_backend = nullptr;

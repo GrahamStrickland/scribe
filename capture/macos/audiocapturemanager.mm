@@ -89,13 +89,13 @@ static AudioCaptureManager *sharedInstance = nil;
         scribe::log("AudioCaptureManager",
                     std::string("Failed to setup audio tap: ") +
                         std::string([error.localizedDescription UTF8String]),
-                    OS_LOG_TYPE_ERROR);
+                    scribe::log_level::error);
       }
       if (![self setupAggregateDeviceIfNeeded:&error]) {
         scribe::log("AudioCaptureManager",
                     std::string("Failed to setup aggregate device: ") +
                         std::string([error.localizedDescription UTF8String]),
-                    OS_LOG_TYPE_ERROR);
+                    scribe::log_level::error);
       }
       [self startDeviceMonitoring];
     }
@@ -567,7 +567,7 @@ handle_audio_device_io_proc(AudioDeviceID, const AudioTimeStamp *,
     scribe::log(
         "AudioCaptureManager",
         "Failed to set aggregate device buffer size, continuing with default",
-        OS_LOG_TYPE_ERROR);
+        scribe::log_level::error);
   }
 
   // Get and log aggregate device info
@@ -655,7 +655,7 @@ handle_audio_device_io_proc(AudioDeviceID, const AudioTimeStamp *,
   if (status != noErr) {
     scribe::log("AudioCaptureManager",
                 "Failed to add input device change listener",
-                OS_LOG_TYPE_ERROR);
+                scribe::log_level::error);
     return;
   }
 
@@ -668,7 +668,7 @@ handle_audio_device_io_proc(AudioDeviceID, const AudioTimeStamp *,
   if (status != noErr) {
     scribe::log("AudioCaptureManager",
                 "Failed to add output device change listener",
-                OS_LOG_TYPE_ERROR);
+                scribe::log_level::error);
     return;
   }
 
@@ -687,7 +687,7 @@ handle_audio_device_io_proc(AudioDeviceID, const AudioTimeStamp *,
       scribe::log("AudioCaptureManager",
                   std::string("Failed to stop capture after device change: ") +
                       std::string([error.localizedDescription UTF8String]),
-                  OS_LOG_TYPE_ERROR);
+                  scribe::log_level::error);
       return;
     }
   }
@@ -700,7 +700,7 @@ handle_audio_device_io_proc(AudioDeviceID, const AudioTimeStamp *,
     scribe::log("AudioCaptureManager",
                 std::string("Failed to setup audio tap after device change: ") +
                     std::string([error.localizedDescription UTF8String]),
-                OS_LOG_TYPE_ERROR);
+                scribe::log_level::error);
     return;
   }
 
@@ -709,7 +709,7 @@ handle_audio_device_io_proc(AudioDeviceID, const AudioTimeStamp *,
         "AudioCaptureManager",
         std::string("Failed to setup aggregate device after device change: ") +
             std::string([error.localizedDescription UTF8String]),
-        OS_LOG_TYPE_ERROR);
+        scribe::log_level::error);
     return;
   }
 
@@ -721,7 +721,7 @@ handle_audio_device_io_proc(AudioDeviceID, const AudioTimeStamp *,
       scribe::log("AudioCaptureManager",
                   std::string("Failed to start capture after device change: ") +
                       std::string([error.localizedDescription UTF8String]),
-                  OS_LOG_TYPE_ERROR);
+                  scribe::log_level::error);
       return;
     }
   }
@@ -794,7 +794,7 @@ handle_audio_device_io_proc(AudioDeviceID, const AudioTimeStamp *,
     scribe::log("AudioCaptureManager",
                 std::string("Failed to load TCC framework: ") +
                     std::string(dlerror()),
-                OS_LOG_TYPE_ERROR);
+                scribe::log_level::error);
     return;
   }
   scribe::log("AudioCaptureManager", "Successfully loaded TCC framework");
@@ -808,7 +808,7 @@ handle_audio_device_io_proc(AudioDeviceID, const AudioTimeStamp *,
     scribe::log("AudioCaptureManager",
                 std::string("Failed to get TCC function pointers: ") +
                     std::string(dlerror()),
-                OS_LOG_TYPE_ERROR);
+                scribe::log_level::error);
     dlclose(_tccHandle);
     _tccHandle = NULL;
     return;
@@ -822,7 +822,7 @@ handle_audio_device_io_proc(AudioDeviceID, const AudioTimeStamp *,
 
   if (!_preflightFunc) {
     scribe::log("AudioCaptureManager", "TCC preflight function not available",
-                OS_LOG_TYPE_ERROR);
+                scribe::log_level::error);
     return PermissionStatusNotDetermined; // Not determined
   }
 
@@ -841,7 +841,7 @@ handle_audio_device_io_proc(AudioDeviceID, const AudioTimeStamp *,
 
   if (!_requestFunc) {
     scribe::log("AudioCaptureManager", "TCC request function not available",
-                OS_LOG_TYPE_ERROR);
+                scribe::log_level::error);
     completion(NO);
     return;
   }

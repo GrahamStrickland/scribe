@@ -14,9 +14,18 @@ set(CMAKE_CXX_CLANG_TIDY "${_scribe_cxx_clang_tidy}")
 list(APPEND CMAKE_MODULE_PATH ${catch2_SOURCE_DIR}/extras)
 include(Catch)
 
-add_executable(logging_test utils/loggingtest.mm)
+add_executable(logging_test utils/loggingtest.cpp)
 target_link_libraries(logging_test Catch2::Catch2WithMain utils)
 catch_discover_tests(logging_test ADD_TAGS_AS_LABELS)
+
+if(APPLE)
+    add_executable(macos_logging_test utils/macos/macos_loggingtest.cpp)
+    target_include_directories(macos_logging_test PRIVATE
+        ${PROJECT_SOURCE_DIR}/utils/macos
+    )
+    target_link_libraries(macos_logging_test Catch2::Catch2WithMain utils)
+    catch_discover_tests(macos_logging_test ADD_TAGS_AS_LABELS)
+endif()
 
 add_executable(time_format_test utils/timeformattest.cpp)
 target_link_libraries(time_format_test Catch2::Catch2WithMain utils)

@@ -61,7 +61,7 @@ void capture_drain::drain() {
     scribe::log("capture_drain",
                 std::to_string(overruns - m_prev_overruns) +
                     " overruns encountered.",
-                OS_LOG_TYPE_ERROR);
+                scribe::log_level::error);
     m_prev_overruns = overruns;
   }
 
@@ -69,7 +69,7 @@ void capture_drain::drain() {
     scribe::log("capture_drain",
                 std::to_string(malformed - m_prev_malformed) +
                     " malformed inputs encountered.",
-                OS_LOG_TYPE_ERROR);
+                scribe::log_level::error);
     m_prev_malformed = malformed;
   }
 }
