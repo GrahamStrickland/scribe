@@ -145,7 +145,7 @@ jobs:
 
     - name: Configure CMake with ThreadSanitizer
       run: >
-        -CXX=clang++ cmake -B ${{github.workspace}}/build-tsan
+        CXX=clang++ cmake -B ${{github.workspace}}/build-tsan
         -DCMAKE_BUILD_TYPE=Debug
         -DSCRIBE_ENABLE_TSAN=ON
         -DCMAKE_PREFIX_PATH=$QT_ROOT_DIR
