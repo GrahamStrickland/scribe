@@ -38,9 +38,12 @@ void ansi_color_log(const std::string_view component,
   // terminal, so redirected logs stay free of escape codes.
   const stderr_style style = style_for_level(level);
   const bool tty = isatty(fileno(stderr)) != 0;
-  fprintf(stderr, "%s[%s] [%.*s] %.*s%s\n", tty ? style.color : "", style.name,
-          static_cast<int>(component.size()), component.data(), message_length,
-          message.data(), tty ? "\033[0m" : "");
+  fprintf(
+      stderr, "%s[%s] [%.*s] %.*s%s\n", tty ? style.color : "", style.name,
+      static_cast<int>(component.size()), component.data(), message_length,
+      message
+          .data(), // NOLINT(bugprone-suspicious-stringview-data-usage,-warnings-as-errors)
+      tty ? "\033[0m" : "");
 }
 } // end namespace
 
@@ -59,9 +62,11 @@ void log(const std::string_view component, const std::string_view message,
 
 #ifdef __APPLE__
   try {
-    os_log_with_type(log_for_component(std::string(component)),
-                     macos_log_type(level), "%{public}.*s", length,
-                     message.data());
+    os_log_with_type(
+        log_for_component(std::string(component)), macos_log_type(level),
+        "%{public}.*s", length,
+        message
+            .data()); // NOLINT(bugprone-suspicious-stringview-data-usage,-warnings-as-errors)
   } catch (...) {
     write_stderr = true;
   }
