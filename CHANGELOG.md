@@ -12,7 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Platform-specific build commands for compiling tests on Linux
-- Separate macOS module for logging
+- Split into separate macOS module for logging
+- Moved `spsc_ring_buffer` to `utils` module
 
 ## [0.0.25] - 2026-12-30
 

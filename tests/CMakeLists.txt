@@ -31,13 +31,13 @@ add_executable(time_format_test utils/timeformattest.cpp)
 target_link_libraries(time_format_test Catch2::Catch2WithMain utils)
 catch_discover_tests(time_format_test ADD_TAGS_AS_LABELS)
 
+add_executable(spsc_ring_buffer_test utils/spscringbuffertest.cpp)
+target_link_libraries(spsc_ring_buffer_test Catch2::Catch2WithMain audio)
+catch_discover_tests(spsc_ring_buffer_test ADD_TAGS_AS_LABELS)
+
 add_executable(audio_test audio/audiotest.cpp)
 target_link_libraries(audio_test Catch2::Catch2WithMain audio)
 catch_discover_tests(audio_test ADD_TAGS_AS_LABELS)
-
-add_executable(spsc_ring_buffer_test audio/spscringbuffertest.cpp)
-target_link_libraries(spsc_ring_buffer_test Catch2::Catch2WithMain audio)
-catch_discover_tests(spsc_ring_buffer_test ADD_TAGS_AS_LABELS)
 
 add_executable(capture_context_test
     capture/common/capturecontexttest.cpp
