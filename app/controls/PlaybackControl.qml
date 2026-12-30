@@ -129,7 +129,7 @@ Item {
                     icon.source: playing ? "../images/circle-pause-solid-full.svg" : "../images/circle-play-solid-full.svg"
                     ToolTip.visible: hovered
                     ToolTip.text: playing ? qsTr("Pause") : qsTr("Play")
-                    onClicked: toggle(playing)
+                    onClicked: playbackControl.toggle(playing)
                 }
 
                 TransportButton {
@@ -183,7 +183,7 @@ Item {
                 readonly property bool playing: playbackControl.mediaPlayer.playbackState === MediaPlayer.PlayingState
                 sequences: ["Space", "Media Toggle Play Pause", "Media Play", "Media Pause"]
                 enabled: playbackControl.playbackEnabled
-                onActivated: toggle(playing)
+                onActivated: playbackControl.toggle(playing)
             }
 
             Shortcut {
