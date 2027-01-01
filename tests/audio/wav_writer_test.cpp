@@ -1,4 +1,5 @@
 #include <filesystem>
+#include <fstream>
 #include <string>
 #include <vector>
 
@@ -20,6 +21,17 @@ TEST_CASE("wav_writer opens files correctly with placeholder header",
   REQUIRE(error_msg.empty());
   REQUIRE_FALSE(w.file_name().empty());
   REQUIRE(w.bytes_written() == 44);
+
+  const auto path = fs::path(w.file_name());
+  auto contents = read_wav(path);
+  REQUIRE(contents.ok);
+  REQUIRE(contents.samples.empty());
+  REQUIRE(contents.header.chunk_size == 36);
+  REQUIRE(contents.header.num_channels == 2);
+  REQUIRE(contents.header.sample_rate == 48000);
+  REQUIRE(contents.header.byte_rate == 48000 * 2 * (32 / 8));
+  REQUIRE(contents.header.block_align == 2 * (32 / 8));
+  REQUIRE(contents.header.sub_chunk2_size == 0);
 }
 
 TEST_CASE("wav_writer refuses to open twice", "[wav_writer]") {
@@ -47,6 +59,29 @@ TEST_CASE("wav_writer creates temporary files for streaming", "[wav_writer]") {
   REQUIRE(error_msg.empty());
   REQUIRE(fs::equivalent(fs::path(w.file_name()).parent_path(),
                          fs::temp_directory_path()));
+}
+
+TEST_CASE(
+    "wav_writer fails with a message when temporary file can't be created",
+    "[wav_writer]") {
+  temp_dir_guard dir;
+  scribe::wav_writer w;
+  std::string error_msg;
+
+  const auto path = fs::temp_directory_path() / "existing.wav";
+
+  std::ofstream os;
+  os.open(path, std::ios::binary | std::ios::trunc);
+  os << "some text\n";
+  os.close();
+
+  REQUIRE(fs::exists(path));
+
+  fs::permissions(path, fs::perms::owner_read | fs::perms::group_read |
+                            fs::perms::others_read);
+
+  REQUIRE_FALSE(w.open(path, 48000, 2, error_msg));
+  REQUIRE_FALSE(error_msg.empty());
 }
 
 TEST_CASE("wav_writer does not append before opening or after finalizing",
@@ -80,6 +115,20 @@ TEST_CASE("wav_writer refuses an append of 2^32 bytes", "[wav_writer]") {
   scribe::wav_writer w;
   std::string error_msg;
   REQUIRE(w.open(dir.path / "huge.wav", 48000, 2, error_msg));
+
+  const auto sample = 0.1f;
+  const auto count = std::size_t{1} << 30;
+
+  REQUIRE_FALSE(w.append(&sample, count, error_msg));
+  REQUIRE_FALSE(error_msg.empty());
+  REQUIRE(w.bytes_written() == sizeof(scribe::wav_header));
+}
+
+TEST_CASE("wav_writer clamps the size limit to 2^32 bytes", "[wav_writer]") {
+  temp_dir_guard dir;
+  scribe::wav_writer w{(std::size_t{1} << 32) + 1};
+  std::string error_msg;
+  REQUIRE(w.open(dir.path / "huger.wav", 48000, 2, error_msg));
 
   const auto sample = 0.1f;
   const auto count = std::size_t{1} << 30;
@@ -155,7 +204,7 @@ TEST_CASE("wav_writer replaces header and renames files correctly on finalize",
   temp_dir_guard dir;
   scribe::wav_writer w{44 + sizeof(float) * 2};
   std::string error_msg;
-  const auto path = dir.path / "finalize.wav";
+  const auto path = dir.path / "replace.wav";
   REQUIRE(w.open(path, 48000, 2, error_msg));
   REQUIRE(error_msg.empty());
 
@@ -164,18 +213,108 @@ TEST_CASE("wav_writer replaces header and renames files correctly on finalize",
   REQUIRE(error_msg.empty());
 
   const auto tmp_path = fs::path(w.file_name());
-  const auto initial_contents = read_wav(tmp_path);
   REQUIRE(w.finalize(error_msg));
   REQUIRE(error_msg.empty());
   REQUIRE_FALSE(fs::exists(tmp_path));
   REQUIRE(fs::exists(path));
+}
 
-  const auto final_contents = read_wav(path);
+TEST_CASE(
+    "wav_writer saves multiple sample-rate/channel combinations correctly",
+    "[wav_writer]") {
+  temp_dir_guard dir;
+  scribe::wav_writer w{44 + sizeof(float) * 2};
+  std::string error_msg;
+  auto path = dir.path / "finalize.wav";
+
+  // First format
+  REQUIRE(w.open(path, 48000, 2, error_msg));
+  REQUIRE(error_msg.empty());
+
+  const std::vector<float> samples = {0.1f, 0.2f};
+  REQUIRE(w.append(samples.data(), 2, error_msg));
+  REQUIRE(error_msg.empty());
+
+  auto tmp_path = fs::path(w.file_name());
+  auto initial_contents = read_wav(tmp_path);
+  REQUIRE(w.finalize(error_msg));
+
+  auto final_contents = read_wav(path);
   REQUIRE(initial_contents.ok);
   REQUIRE(final_contents.ok);
   REQUIRE(initial_contents.samples != samples);
   REQUIRE(final_contents.samples == samples);
-  REQUIRE(final_contents.header.sample_rate == 48000);
+  REQUIRE(final_contents.header.chunk_size == 36 + 2 * sizeof(float));
   REQUIRE(final_contents.header.num_channels == 2);
+  REQUIRE(final_contents.header.sample_rate == 48000);
+  REQUIRE(final_contents.header.byte_rate == 48000 * 2 * (32 / 8));
+  REQUIRE(final_contents.header.block_align == 2 * (32 / 8));
   REQUIRE(final_contents.header.sub_chunk2_size == 2 * sizeof(float));
+
+  // Second format
+  path = dir.path / "finalize2.wav";
+  REQUIRE(w.open(path, 41000, 4, error_msg));
+  REQUIRE(error_msg.empty());
+
+  REQUIRE(w.append(samples.data(), 2, error_msg));
+  REQUIRE(error_msg.empty());
+
+  tmp_path = fs::path(w.file_name());
+  initial_contents = read_wav(tmp_path);
+  REQUIRE(w.finalize(error_msg));
+
+  final_contents = read_wav(path);
+  REQUIRE(initial_contents.ok);
+  REQUIRE(final_contents.ok);
+  REQUIRE(initial_contents.samples != samples);
+  REQUIRE(final_contents.samples == samples);
+  REQUIRE(final_contents.header.chunk_size == 36 + 2 * sizeof(float));
+  REQUIRE(final_contents.header.num_channels == 4);
+  REQUIRE(final_contents.header.sample_rate == 41000);
+  REQUIRE(final_contents.header.byte_rate == 41000 * 4 * (32 / 8));
+  REQUIRE(final_contents.header.block_align == 4 * (32 / 8));
+  REQUIRE(final_contents.header.sub_chunk2_size == 2 * sizeof(float));
+}
+
+TEST_CASE("wav_writer finalizes an empty WAV file correctly", "[wav_writer]") {
+  temp_dir_guard dir;
+  scribe::wav_writer w;
+  std::string error_msg;
+  const auto path = dir.path / "empty.wav";
+
+  REQUIRE(w.open(path, 48000, 2, error_msg));
+  REQUIRE(error_msg.empty());
+  REQUIRE(w.finalize(error_msg));
+
+  const auto contents = read_wav(path);
+  REQUIRE(contents.ok);
+  REQUIRE(contents.header.chunk_size == 36);
+  REQUIRE(contents.header.num_channels == 2);
+  REQUIRE(contents.header.sample_rate == 48000);
+  REQUIRE(contents.header.byte_rate == 48000 * 2 * (32 / 8));
+  REQUIRE(contents.header.block_align == 2 * (32 / 8));
+  REQUIRE(contents.header.sub_chunk2_size == 0);
+}
+
+TEST_CASE("wav_writer replaces an existing destination file", "[wav_writer]") {
+  temp_dir_guard dir;
+  scribe::wav_writer w;
+  std::string error_msg;
+  const auto path = dir.path / "replace.wav";
+
+  std::ofstream os;
+  os.open(path, std::ios::binary | std::ios::trunc);
+  os << "some text\n";
+  os.close();
+
+  REQUIRE(w.open(path, 48000, 2, error_msg));
+  REQUIRE(error_msg.empty());
+
+  const std::vector<float> samples = {0.1f, 0.2f};
+  REQUIRE(w.append(samples.data(), 2, error_msg));
+  REQUIRE(error_msg.empty());
+  REQUIRE(w.finalize(error_msg));
+
+  const auto contents = read_wav(path);
+  REQUIRE(contents.ok);
 }
