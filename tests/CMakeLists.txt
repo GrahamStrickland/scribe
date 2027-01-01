@@ -77,7 +77,7 @@ if(APPLE)
     catch_discover_tests(audio_capture_manager_test ADD_TAGS_AS_LABELS)
 endif()
 
-add_executable(playback_test playback/playbacktest.cpp)
+add_executable(playback_test playback/playback_test.cpp)
 target_link_libraries(playback_test Catch2::Catch2WithMain playback)
 catch_discover_tests(playback_test ADD_TAGS_AS_LABELS)
 
