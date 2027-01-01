@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.28] - 2027-01-01
+
+### Changed
+
+- Renamed all files to conform to Qt/Objective-C/C++ guidelines
+
+### Added
+
+- `wav_writer` class for use in streaming audio data from `audio_engine`
+
 ## [0.0.27] - 2026-12-30
 
 ### Fixed
