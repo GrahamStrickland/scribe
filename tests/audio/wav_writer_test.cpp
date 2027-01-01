@@ -15,19 +15,33 @@ TEST_CASE("wav_writer opens files correctly with placeholder header",
   temp_dir_guard dir;
   scribe::wav_writer w;
   std::string error_msg;
-  auto path = dir.path / "open.wav";
+  REQUIRE(w.open(dir.path / "open.wav", 48000, 2, error_msg));
+
+  REQUIRE(error_msg.empty());
+  REQUIRE_FALSE(w.file_name().empty());
+  REQUIRE(w.bytes_written() == 44);
+}
+
+TEST_CASE("wav_writer refuses to open twice", "[wav_writer]") {
+  temp_dir_guard dir;
+  scribe::wav_writer w;
+  std::string error_msg;
+  const auto path = dir.path / "opentwice.wav";
   REQUIRE(w.open(path, 48000, 2, error_msg));
 
   REQUIRE(error_msg.empty());
-  REQUIRE(!w.file_name().empty());
+  REQUIRE_FALSE(w.file_name().empty());
   REQUIRE(w.bytes_written() == 44);
+
+  REQUIRE_FALSE(w.open(path, 48000, 2, error_msg));
+  REQUIRE_FALSE(error_msg.empty());
 }
 
 TEST_CASE("wav_writer creates temporary files for streaming", "[wav_writer]") {
   temp_dir_guard dir;
   scribe::wav_writer w;
   std::string error_msg;
-  auto path = dir.path / "create.wav";
+  const auto path = dir.path / "create.wav";
   REQUIRE(w.open(path, 48000, 2, error_msg));
 
   REQUIRE(error_msg.empty());
@@ -35,24 +49,83 @@ TEST_CASE("wav_writer creates temporary files for streaming", "[wav_writer]") {
                          fs::temp_directory_path()));
 }
 
+TEST_CASE("wav_writer does not append before opening or after finalizing",
+          "[wav_writer]") {
+  temp_dir_guard dir;
+  scribe::wav_writer w;
+  std::string error_msg;
+
+  const std::vector<float> samples = {0.1f, 0.2f, 0.3f};
+  REQUIRE_FALSE(w.append(samples.data(), 3, error_msg));
+  REQUIRE_FALSE(error_msg.empty());
+
+  REQUIRE(w.open(dir.path / "badappend.wav", 48000, 2, error_msg));
+
+  REQUIRE(error_msg.empty());
+  REQUIRE_FALSE(w.file_name().empty());
+  REQUIRE(w.bytes_written() == 44);
+
+  REQUIRE(w.append(samples.data(), 3, error_msg));
+  REQUIRE(error_msg.empty());
+
+  REQUIRE(w.finalize(error_msg));
+  REQUIRE(error_msg.empty());
+
+  REQUIRE_FALSE(w.append(samples.data(), 3, error_msg));
+  REQUIRE_FALSE(error_msg.empty());
+}
+
+TEST_CASE("wav_writer refuses an append of 2^32 bytes", "[wav_writer]") {
+  temp_dir_guard dir;
+  scribe::wav_writer w;
+  std::string error_msg;
+  REQUIRE(w.open(dir.path / "huge.wav", 48000, 2, error_msg));
+
+  const auto sample = 0.1f;
+  const auto count = std::size_t{1} << 30;
+
+  REQUIRE_FALSE(w.append(&sample, count, error_msg));
+  REQUIRE_FALSE(error_msg.empty());
+  REQUIRE(w.bytes_written() == sizeof(scribe::wav_header));
+}
+
+TEST_CASE("wav_writer keeps the payload across many appends", "[wav_writer]") {
+  temp_dir_guard dir;
+  const auto path = dir.path / "many.wav";
+  scribe::wav_writer w;
+  std::string error_msg;
+  REQUIRE(w.open(path, 48000, 2, error_msg));
+
+  std::vector<float> expected;
+  for (int block = 0; block < 200; ++block) {
+    const std::vector<float> samples(512, static_cast<float>(block));
+    REQUIRE(w.append(samples.data(), samples.size(), error_msg));
+    expected.insert(expected.end(), samples.begin(), samples.end());
+  }
+  REQUIRE(w.finalize(error_msg));
+
+  const auto contents = read_wav(path);
+  REQUIRE(contents.ok);
+  REQUIRE(contents.samples == expected);
+}
+
 TEST_CASE("wav_writer fails when size limit is hit", "[wav_writer]") {
   temp_dir_guard dir;
   scribe::wav_writer w{44 + sizeof(float) * 2};
   std::string error_msg;
-  auto path = dir.path / "limit.wav";
-  REQUIRE(w.open(path, 48000, 2, error_msg));
+  REQUIRE(w.open(dir.path / "limit.wav", 48000, 2, error_msg));
 
   const std::vector<float> samples = {0.1f, 0.2f, 0.3f};
   REQUIRE(w.append(samples.data(), 2, error_msg));
-  REQUIRE(!w.append(samples.data(), 3, error_msg));
-  REQUIRE(!error_msg.empty());
+  REQUIRE_FALSE(w.append(samples.data(), 3, error_msg));
+  REQUIRE_FALSE(error_msg.empty());
 }
 
 TEST_CASE("wav_writer does not wrap at size limit", "[wav_writer]") {
   temp_dir_guard dir;
   scribe::wav_writer w{44 + sizeof(float) * 2};
   std::string error_msg;
-  auto path = dir.path / "nowrap.wav";
+  const auto path = dir.path / "nowrap.wav";
   REQUIRE(w.open(path, 48000, 2, error_msg));
 
   const std::vector<float> samples = {0.1f, 0.2f};
@@ -60,13 +133,13 @@ TEST_CASE("wav_writer does not wrap at size limit", "[wav_writer]") {
   REQUIRE(error_msg.empty());
 
   const std::vector<float> more_samples = {0.3f, 0.4f};
-  REQUIRE(!w.append(more_samples.data(), 2, error_msg));
-  REQUIRE(!error_msg.empty());
+  REQUIRE_FALSE(w.append(more_samples.data(), 2, error_msg));
+  REQUIRE_FALSE(error_msg.empty());
 
-  auto tmp_path = fs::path(w.file_name());
+  const auto tmp_path = fs::path(w.file_name());
   REQUIRE(w.finalize(error_msg));
   REQUIRE(error_msg.empty());
-  REQUIRE(!fs::exists(tmp_path));
+  REQUIRE_FALSE(fs::exists(tmp_path));
   REQUIRE(fs::exists(path));
 
   const auto contents = read_wav(path);
@@ -82,7 +155,7 @@ TEST_CASE("wav_writer replaces header and renames files correctly on finalize",
   temp_dir_guard dir;
   scribe::wav_writer w{44 + sizeof(float) * 2};
   std::string error_msg;
-  auto path = dir.path / "finalize.wav";
+  const auto path = dir.path / "finalize.wav";
   REQUIRE(w.open(path, 48000, 2, error_msg));
   REQUIRE(error_msg.empty());
 
@@ -90,11 +163,11 @@ TEST_CASE("wav_writer replaces header and renames files correctly on finalize",
   REQUIRE(w.append(samples.data(), 2, error_msg));
   REQUIRE(error_msg.empty());
 
-  auto tmp_path = fs::path(w.file_name());
+  const auto tmp_path = fs::path(w.file_name());
   const auto initial_contents = read_wav(tmp_path);
   REQUIRE(w.finalize(error_msg));
   REQUIRE(error_msg.empty());
-  REQUIRE(!fs::exists(tmp_path));
+  REQUIRE_FALSE(fs::exists(tmp_path));
   REQUIRE(fs::exists(path));
 
   const auto final_contents = read_wav(path);
