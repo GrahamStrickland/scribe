@@ -6,10 +6,31 @@
 
 #include <filesystem>
 #include <fstream>
+#include <random>
 #include <string>
+#include <system_error>
 #include <vector>
 
 #include "wavheader.h"
+
+/// A temp directory that is removed when the guard goes out of scope.
+struct temp_dir_guard {
+  std::filesystem::path path;
+
+  explicit temp_dir_guard()
+      : path(std::filesystem::temp_directory_path() /
+             ("scribe_test_" + std::to_string(std::random_device{}()))) {
+    std::filesystem::create_directories(path);
+  }
+
+  ~temp_dir_guard() {
+    std::error_code ignored;
+    std::filesystem::remove_all(path, ignored);
+  }
+
+  temp_dir_guard(const temp_dir_guard &) = delete;
+  temp_dir_guard &operator=(const temp_dir_guard &) = delete;
+};
 
 /// A path in the temp directory that is removed when the guard goes out of
 /// scope. Give each test its own filename so tests stay independent.

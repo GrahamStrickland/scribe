@@ -38,9 +38,15 @@ target_include_directories(spsc_ring_buffer_test PRIVATE
 target_link_libraries(spsc_ring_buffer_test Catch2::Catch2WithMain)
 catch_discover_tests(spsc_ring_buffer_test ADD_TAGS_AS_LABELS)
 
-add_executable(audio_test audio/audiotest.cpp)
-target_link_libraries(audio_test Catch2::Catch2WithMain audio)
-catch_discover_tests(audio_test ADD_TAGS_AS_LABELS)
+add_executable(audio_engine_test audio/audioenginetest.cpp)
+target_include_directories(audio_engine_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/support)
+target_link_libraries(audio_engine_test Catch2::Catch2WithMain audio)
+catch_discover_tests(audio_engine_test ADD_TAGS_AS_LABELS)
+
+add_executable(wav_writer_test audio/wav_writer_test.cpp)
+target_include_directories(wav_writer_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/support)
+target_link_libraries(wav_writer_test Catch2::Catch2WithMain audio)
+catch_discover_tests(wav_writer_test ADD_TAGS_AS_LABELS)
 
 add_executable(capture_context_test
     capture/common/capturecontexttest.cpp

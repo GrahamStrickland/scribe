@@ -8,6 +8,7 @@
 
 #include "audioengine.h"
 #include "wavheader.h"
+#include "wavtestutil.h"
 
 namespace fs = std::filesystem;
 
@@ -30,45 +31,7 @@ private:
   float *_audio_data;
 };
 
-struct temp_file_guard {
-  fs::path path;
-
-  temp_file_guard(const std::string &filename) {
-    path = fs::temp_directory_path() / filename;
-  }
-
-  ~temp_file_guard() {
-    if (fs::exists(path)) {
-      fs::remove(path);
-    }
-  }
-};
-
-// Reads back a WAV file written by audio_engine as its header and float
-// payload.
-struct wav_contents {
-  scribe::wav_header header;
-  std::vector<float> samples;
-};
-
-wav_contents read_wav(const fs::path &path) {
-  std::ifstream file(path, std::ios::binary);
-  wav_contents contents;
-  file.read(reinterpret_cast<char *>(&contents.header),
-            sizeof(scribe::wav_header));
-  REQUIRE(file.gcount() == sizeof(scribe::wav_header));
-
-  std::vector<char> payload((std::istreambuf_iterator<char>(file)),
-                            std::istreambuf_iterator<char>());
-  REQUIRE(payload.size() % sizeof(float) == 0);
-  contents.samples.resize(payload.size() / sizeof(float));
-  if (!payload.empty()) {
-    std::memcpy(contents.samples.data(), payload.data(), payload.size());
-  }
-  return contents;
-}
-
-TEST_CASE("AudioEngine captures audio data correctly", "[audio]") {
+TEST_CASE("audio_engine captures audio data correctly", "[audio]") {
   auto audio_engine = scribe::audio_engine(1.0);
 
   mock_audio_data data_mock{};
@@ -78,7 +41,7 @@ TEST_CASE("AudioEngine captures audio data correctly", "[audio]") {
   REQUIRE(audio_engine.size_captured() == 4);
 };
 
-TEST_CASE("AudioEngine writes audio data to file correctly", "[audio]") {
+TEST_CASE("audio_engine writes audio data to file correctly", "[audio]") {
   temp_file_guard temp("testfile1.wav");
   auto audio_engine = scribe::audio_engine(1.0);
   std::string error_msg;
@@ -98,7 +61,7 @@ TEST_CASE("AudioEngine writes audio data to file correctly", "[audio]") {
   REQUIRE(content.length() > 0);
 }
 
-TEST_CASE("AudioEngine fails to write audio data to read-only file",
+TEST_CASE("audio_engine fails to write audio data to read-only file",
           "[audio]") {
   temp_file_guard temp("testfile2.wav");
   auto audio_engine = scribe::audio_engine(1.0);
@@ -121,7 +84,7 @@ TEST_CASE("AudioEngine fails to write audio data to read-only file",
   REQUIRE(!success);
 }
 
-TEST_CASE("AudioEngine writes configured format to WAV header", "[audio]") {
+TEST_CASE("audio_engine writes configured format to WAV header", "[audio]") {
   temp_file_guard temp("test_format.wav");
   auto audio_engine = scribe::audio_engine(1.0);
   std::string error_msg;
@@ -145,7 +108,7 @@ TEST_CASE("AudioEngine writes configured format to WAV header", "[audio]") {
   REQUIRE(header.sub_chunk2_size == 4 * sizeof(float));
 }
 
-TEST_CASE("AudioEngine writes the captured samples after the WAV header",
+TEST_CASE("audio_engine writes the captured samples after the WAV header",
           "[audio]") {
   temp_file_guard temp("test_payload.wav");
   auto audio_engine = scribe::audio_engine(1.0);
@@ -165,7 +128,7 @@ TEST_CASE("AudioEngine writes the captured samples after the WAV header",
           sizeof(scribe::wav_header) + samples.size() * sizeof(float));
 }
 
-TEST_CASE("AudioEngine appends successive captures in order", "[audio]") {
+TEST_CASE("audio_engine appends successive captures in order", "[audio]") {
   temp_file_guard temp("test_appends.wav");
   auto audio_engine = scribe::audio_engine(1.0);
   std::string error_msg;
@@ -193,7 +156,7 @@ TEST_CASE("AudioEngine appends successive captures in order", "[audio]") {
   REQUIRE(contents.header.chunk_size == 36 + data_bytes);
 }
 
-TEST_CASE("AudioEngine clear discards the previous recording", "[audio]") {
+TEST_CASE("audio_engine clear discards the previous recording", "[audio]") {
   temp_file_guard temp("test_clear.wav");
   auto audio_engine = scribe::audio_engine(1.0);
   std::string error_msg;
