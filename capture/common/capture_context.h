@@ -5,7 +5,7 @@
 #include <cstdint>
 #include <memory>
 
-#include "spscringbuffer.h"
+#include "spsc_ring_buffer.h"
 
 namespace scribe {
 /// Context structure for the I/O proc of `capture_backend`.

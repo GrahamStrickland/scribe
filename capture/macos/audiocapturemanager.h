@@ -1,4 +1,4 @@
-/// audiocapturemanager.h
+/// AudioCaptureManager.h
 /// Core audio management and capture functionality for macOS.
 
 #import <dlfcn.h>

@@ -8,7 +8,7 @@
 #import <Foundation/Foundation.h>
 #include <catch2/catch_test_macros.hpp>
 
-#import "audiocapturemanager.h"
+#import "AudioCaptureManager.h"
 
 namespace {
 bool is_valid_status(int status) {

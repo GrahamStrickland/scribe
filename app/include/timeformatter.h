@@ -5,7 +5,7 @@
 #include <QString>
 #include <QtQmlIntegration>
 
-#include "timeformat.h"
+#include "time_format.h"
 
 namespace scribe {
 // NOLINTBEGIN(readability-identifier-naming)

@@ -7,10 +7,10 @@
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>
 
-#include "fakecapturebackend.h"
+#include "fake_capture_backend.h"
 #include "recordingcontroller.h"
 #include "timeformatter.h"
-#include "wavtestutil.h"
+#include "wav_test_util.h"
 
 namespace fs = std::filesystem;
 

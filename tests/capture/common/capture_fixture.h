@@ -8,7 +8,7 @@
 
 #include <catch2/catch_test_macros.hpp>
 
-#include "capturecontext.h"
+#include "capture_context.h"
 
 namespace {
 // 1 << 18 ~= 2.7 s at 48 kHz stereo

@@ -1,4 +1,4 @@
-/// capturebackend.h
+/// capture_backend.h
 /// Pure C++ interface for the platform audio backend.
 
 #ifndef CAPTURE_BACKEND_H
@@ -8,7 +8,7 @@
 #include <span>
 #include <string>
 
-#include "permissionstatus.h"
+#include "permission_status.h"
 
 namespace scribe {
 class capture_backend {

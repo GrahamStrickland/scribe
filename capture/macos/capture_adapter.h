@@ -3,7 +3,7 @@
 
 #include <CoreAudio/CoreAudioTypes.h>
 
-#include "capturecontext.h"
+#include "capture_context.h"
 
 namespace scribe {
 /// Copies the tap's samples from one I/O proc callback into `ctx.ring` as

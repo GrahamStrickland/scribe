@@ -1,14 +1,14 @@
 add_library(capture STATIC 
-    ${CMAKE_CURRENT_SOURCE_DIR}/common/capturecontext.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/common/capturedrain.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/common/capture_context.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/common/capture_drain.cpp
 )
 target_link_libraries(capture PUBLIC utils)
 
 if(APPLE)
     target_sources(capture PRIVATE
-        ${CMAKE_CURRENT_SOURCE_DIR}/macos/captureadapter.mm
-        ${CMAKE_CURRENT_SOURCE_DIR}/macos/audiocapturemanager.mm
-        ${CMAKE_CURRENT_SOURCE_DIR}/macos/coreaudiocapturebackend.mm
+        ${CMAKE_CURRENT_SOURCE_DIR}/macos/capture_adapter.mm
+        ${CMAKE_CURRENT_SOURCE_DIR}/macos/AudioCaptureManager.mm
+        ${CMAKE_CURRENT_SOURCE_DIR}/macos/core_audio_capture_backend.mm
     )
     target_link_libraries(capture PRIVATE
         "-framework CoreAudio"

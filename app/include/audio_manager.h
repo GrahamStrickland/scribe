@@ -1,16 +1,16 @@
 /// audiomanager.h
 /// UI-facing wrapper around the platform audio backend.
 
-#ifndef AUDIOMANAGER_H
-#define AUDIOMANAGER_H
+#ifndef AUDIO_MANAGER_H
+#define AUDIO_MANAGER_H
 
 #include <filesystem>
 #include <functional>
 #include <memory>
 #include <string>
 
-#include "capturebackend.h"
-#include "permissionstatus.h"
+#include "capture_backend.h"
+#include "permission_status.h"
 
 namespace scribe {
 class audio_engine;
@@ -86,4 +86,4 @@ private:
 };
 } // namespace scribe
 
-#endif // AUDIOMANAGER_H
+#endif // AUDIO_MANAGER_H

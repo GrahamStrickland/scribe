@@ -2,12 +2,12 @@ if(APPLE)
     add_library(utils STATIC 
         ${CMAKE_CURRENT_SOURCE_DIR}/logging.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/macos/macos_logging.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/include/timeformat.h
+        ${CMAKE_CURRENT_SOURCE_DIR}/include/time_format.h
     )
 else() 
     add_library(utils STATIC 
         ${CMAKE_CURRENT_SOURCE_DIR}/logging.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/include/timeformat.h
+        ${CMAKE_CURRENT_SOURCE_DIR}/include/time_format.h
     )
 endif()
 

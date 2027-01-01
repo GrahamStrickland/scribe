@@ -6,9 +6,9 @@
 
 #include <catch2/catch_test_macros.hpp>
 
-#include "audioengine.h"
-#include "wavheader.h"
-#include "wavtestutil.h"
+#include "audio_engine.h"
+#include "wav_header.h"
+#include "wav_test_util.h"
 
 namespace fs = std::filesystem;
 

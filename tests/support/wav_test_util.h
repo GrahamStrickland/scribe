@@ -1,4 +1,4 @@
-/// wavtestutil.h
+/// wav_test_util.h
 /// Helpers for tests that write a WAV file and inspect the result.
 
 #ifndef WAV_TEST_UTIL_H
@@ -11,7 +11,7 @@
 #include <system_error>
 #include <vector>
 
-#include "wavheader.h"
+#include "wav_header.h"
 
 /// A temp directory that is removed when the guard goes out of scope.
 struct temp_dir_guard {

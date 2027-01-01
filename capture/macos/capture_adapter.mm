@@ -1,6 +1,6 @@
 #include <array>
 
-#include "captureadapter.h"
+#include "capture_adapter.h"
 
 namespace scribe {
 

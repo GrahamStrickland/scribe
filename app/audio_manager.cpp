@@ -1,9 +1,9 @@
 #include <memory>
 #include <string>
 
-#include "audioengine.h"
-#include "audiomanager.h"
-#include "coreaudiocapturebackend.h"
+#include "audio_engine.h"
+#include "audio_manager.h"
+#include "core_audio_capture_backend.h"
 #include "logging.h"
 
 namespace scribe {

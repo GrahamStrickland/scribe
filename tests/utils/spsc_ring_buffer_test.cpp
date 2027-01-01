@@ -6,7 +6,7 @@
 
 #include <catch2/catch_test_macros.hpp>
 
-#include "spscringbuffer.h"
+#include "spsc_ring_buffer.h"
 
 namespace {
 // Values first, first + 1, ..., first + count - 1.

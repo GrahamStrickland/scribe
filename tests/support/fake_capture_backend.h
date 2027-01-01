@@ -1,4 +1,4 @@
-/// fakecapturebackend.h
+/// fake_capture_backend.h
 /// Scriptable `capture_backend` for tests that must run without audio
 /// hardware or capture permission.
 
@@ -13,7 +13,7 @@
 #include <string>
 #include <utility>
 
-#include "capturebackend.h"
+#include "capture_backend.h"
 
 /// The script for, and the observations from, a `fake_capture_backend`.
 ///

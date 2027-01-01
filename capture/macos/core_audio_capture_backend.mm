@@ -4,8 +4,8 @@
 #import <dispatch/dispatch.h>
 #include <os/log.h>
 
-#import "audiocapturemanager.h"
-#import "coreaudiocapturebackend.h"
+#import "AudioCaptureManager.h"
+#import "core_audio_capture_backend.h"
 #import "logging.h"
 
 namespace scribe {

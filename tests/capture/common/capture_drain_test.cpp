@@ -10,9 +10,9 @@
 
 #include <catch2/catch_test_macros.hpp>
 
-#include "capturecontext.h"
-#include "capturedrain.h"
-#include "capturefixture.h"
+#include "capture_context.h"
+#include "capture_drain.h"
+#include "capture_fixture.h"
 
 namespace {
 // Only reached when a test fails: the drain normally delivers within 50 ms.

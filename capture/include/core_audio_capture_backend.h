@@ -1,7 +1,7 @@
 #ifndef CORE_AUDIO_CAPTURE_BACKEND_H
 #define CORE_AUDIO_CAPTURE_BACKEND_H
 
-#include "capturebackend.h"
+#include "capture_backend.h"
 
 namespace scribe {
 /// This class interface wraps the `AudioCaptureManager`, so that it is the only

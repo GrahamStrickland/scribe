@@ -9,7 +9,7 @@
 #include <QUrl>
 #include <QtQmlIntegration>
 
-#include "audiomanager.h"
+#include "audio_manager.h"
 
 namespace scribe {
 // NOLINTBEGIN(readability-identifier-naming)

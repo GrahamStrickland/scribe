@@ -6,10 +6,10 @@
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>
 
-#include "audiomanager.h"
-#include "fakecapturebackend.h"
-#include "permissionstatus.h"
-#include "wavtestutil.h"
+#include "audio_manager.h"
+#include "fake_capture_backend.h"
+#include "permission_status.h"
+#include "wav_test_util.h"
 
 namespace {
 // An audio_manager wired to a fake backend, plus the state that scripts and

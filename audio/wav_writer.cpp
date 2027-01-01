@@ -7,7 +7,7 @@
 
 #include "logging.h"
 #include "wav_writer.h"
-#include "wavheader.h"
+#include "wav_header.h"
 
 namespace scribe {
 

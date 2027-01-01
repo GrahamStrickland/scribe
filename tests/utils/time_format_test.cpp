@@ -1,6 +1,6 @@
 #include <catch2/catch_test_macros.hpp>
 
-#include "timeformat.h"
+#include "time_format.h"
 
 TEST_CASE("format_to_minutes formats zero", "[timeformat]") {
   REQUIRE(scribe::format_to_minutes(0) == "0:00.000");

@@ -5,8 +5,8 @@
 
 #include <catch2/catch_test_macros.hpp>
 
-#include "capturecontext.h"
-#include "capturefixture.h"
+#include "capture_context.h"
+#include "capture_fixture.h"
 
 TEST_CASE("capture_write_interleaved writes nothing while not capturing",
           "[capture_write_interleaved]") {

@@ -1,8 +1,8 @@
 #include <chrono>
 #include <string>
 
-#include "capturecontext.h"
-#include "capturedrain.h"
+#include "capture_context.h"
+#include "capture_drain.h"
 #include "logging.h"
 
 namespace scribe {

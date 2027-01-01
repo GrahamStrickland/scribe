@@ -1,5 +1,5 @@
 add_library(audio STATIC 
-    ${CMAKE_CURRENT_SOURCE_DIR}/audioengine.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/audio_engine.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/wav_writer.cpp
 )
 

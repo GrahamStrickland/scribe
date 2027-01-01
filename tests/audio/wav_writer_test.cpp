@@ -5,8 +5,8 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include "wav_writer.h"
-#include "wavheader.h"
-#include "wavtestutil.h"
+#include "wav_header.h"
+#include "wav_test_util.h"
 
 namespace fs = std::filesystem;
 

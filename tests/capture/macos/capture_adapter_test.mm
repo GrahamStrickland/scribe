@@ -4,8 +4,8 @@
 
 #include <catch2/catch_test_macros.hpp>
 
-#include "captureadapter.h"
-#include "capturefixture.h"
+#include "capture_adapter.h"
+#include "capture_fixture.h"
 
 namespace {
 // An AudioBufferList with room for `count` buffers. The struct declares a

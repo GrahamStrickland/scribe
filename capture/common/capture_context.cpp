@@ -1,6 +1,6 @@
 #include <cstddef>
 
-#include "capturecontext.h"
+#include "capture_context.h"
 
 namespace scribe {
 void capture_write_interleaved(capture_context &ctx, const float *samples,

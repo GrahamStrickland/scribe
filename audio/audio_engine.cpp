@@ -3,9 +3,9 @@
 #include <fstream>
 #include <iostream>
 
-#include "audioengine.h"
+#include "audio_engine.h"
 #include "logging.h"
-#include "wavheader.h"
+#include "wav_header.h"
 
 namespace scribe {
 audio_engine::audio_engine(double total_seconds)

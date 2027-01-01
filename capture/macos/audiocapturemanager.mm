@@ -6,10 +6,10 @@
 #include <CoreAudio/CATapDescription.h>
 #import <CoreAudio/CoreAudio.h>
 
-#import "audiocapturemanager.h"
-#import "captureadapter.h"
-#import "capturecontext.h"
-#import "capturedrain.h"
+#import "AudioCaptureManager.h"
+#import "capture_adapter.h"
+#import "capture_context.h"
+#import "capture_drain.h"
 #import "logging.h"
 
 // Constants for audio format
