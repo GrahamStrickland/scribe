@@ -6,8 +6,8 @@
 #include <system_error>
 
 #include "logging.h"
-#include "wav_writer.h"
 #include "wav_header.h"
+#include "wav_writer.h"
 
 namespace scribe {
 
