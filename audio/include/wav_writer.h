@@ -9,19 +9,24 @@
 namespace scribe {
 class wav_writer {
 public:
-  wav_writer(uint64_t size_limit = UINT32_MAX - 36);
+  explicit wav_writer(uint64_t size_limit = UINT32_MAX - 36);
 
   ~wav_writer();
 
+  wav_writer(const wav_writer &) = delete;
+  wav_writer &operator=(const wav_writer &) = delete;
+
   // Creates the files and writes a placeholder header.
-  bool open(const std::filesystem::path &path, uint32_t sample_rate,
-            uint16_t channels, std::string &error_msg);
+  [[nodiscard]] bool open(const std::filesystem::path &path,
+                          uint32_t sample_rate, uint16_t channels,
+                          std::string &error_msg);
 
   // Appends interleaved float samples. Fails once the size limit is hit.
-  bool append(const float *samples, std::size_t count, std::string &error_msg);
+  [[nodiscard]] bool append(const float *samples, std::size_t count,
+                            std::string &error_msg);
 
   // Seeks back, writes the final sizes into the header, closes the file.
-  bool finalize(std::string &error_msg);
+  [[nodiscard]] bool finalize(std::string &error_msg);
 
   [[nodiscard]] uint64_t bytes_written() const;
 
