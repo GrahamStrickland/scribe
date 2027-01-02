@@ -26,7 +26,7 @@ wav_writer::~wav_writer() {
   m_ostream.close();
 
   if (!m_ostream) {
-    scribe::log("wav_writer", "Failed to close file " + m_tmp_path.string(),
+    scribe::log("wav_writer", "Failed to close file.",
                 scribe::log_level::error);
   }
 
