@@ -2,6 +2,7 @@
 #include <cerrno>
 #include <cstddef>
 #include <cstring>
+#include <random>
 #include <string>
 #include <system_error>
 
@@ -13,20 +14,27 @@ namespace scribe {
 
 namespace fs = std::filesystem;
 
-wav_writer::wav_writer(uint64_t size_limit)
+wav_writer::wav_writer(fs::path tmp_dir, uint64_t size_limit)
     : m_size_limit{std::min<uint64_t>(size_limit, UINT32_MAX - 36)},
-      m_bytes_written{0}, m_tmp_path_open{false} {}
+      m_bytes_written{0}, m_tmp_dir{tmp_dir} {}
 
 wav_writer::~wav_writer() {
-  auto error = std::string{};
-
-  if (!finalize(error)) {
-    scribe::log("wav_writer", error, scribe::log_level::error);
+  if (!m_ostream.is_open()) {
+    return;
   }
+
+  m_ostream.close();
+
+  if (!m_ostream) {
+    scribe::log("wav_writer", "Failed to close file " + m_tmp_path.string(),
+                scribe::log_level::error);
+  }
+
+  return;
 }
 
-bool wav_writer::open(const fs::path &path, uint32_t sample_rate,
-                      uint16_t channels, std::string &error_msg) {
+bool wav_writer::open(uint32_t sample_rate, uint16_t channels,
+                      std::string &error_msg) {
   error_msg.clear();
   if (m_ostream.is_open()) {
     error_msg =
@@ -34,8 +42,8 @@ bool wav_writer::open(const fs::path &path, uint32_t sample_rate,
     return false;
   }
 
-  m_destination_path = path;
-  m_tmp_path = fs::temp_directory_path() / path.filename();
+  m_tmp_path =
+      m_tmp_dir / ("scribe_tmp_wav" + std::to_string(std::random_device{}()));
   m_bytes_written = 0;
 
   m_ostream.open(m_tmp_path, std::ios::binary | std::ios::trunc);
@@ -44,7 +52,6 @@ bool wav_writer::open(const fs::path &path, uint32_t sample_rate,
                             ": " + std::strerror(errno));
     return false;
   }
-  m_tmp_path_open = true;
 
   // Calculate metadata sizes based on input parameters
   wav_header header;
@@ -136,14 +143,19 @@ bool wav_writer::finalize(std::string &error_msg) {
     return false;
   }
 
+  m_bytes_written = 0;
+
+  return true;
+}
+
+bool wav_writer::save_to(const fs::path &path, std::string &error_msg) {
   std::error_code ec;
-  fs::rename(m_tmp_path, m_destination_path, ec);
+  fs::rename(m_tmp_path, path, ec);
 
   if (ec == std::errc::cross_device_link) {
     // Different volume, copy instead.
     ec.clear();
-    fs::copy_file(m_tmp_path, m_destination_path,
-                  fs::copy_options::overwrite_existing, ec);
+    fs::copy_file(m_tmp_path, path, fs::copy_options::overwrite_existing, ec);
 
     if (!ec) {
       std::error_code remove_ec;
@@ -159,19 +171,40 @@ bool wav_writer::finalize(std::string &error_msg) {
 
   if (ec) {
     error_msg = "Failed to move " + m_tmp_path.string() + " to " +
-                m_destination_path.string() + ": " + ec.message();
+                path.string() + ": " + ec.message();
+    return false;
+  }
+
+  return true;
+}
+
+bool wav_writer::discard(std::string &error_msg) {
+  error_msg.clear();
+  if (!m_ostream.is_open()) {
+    return true;
+  }
+
+  m_ostream.close();
+
+  if (!m_ostream) {
+    error_msg = "Failed to close file " + m_tmp_path.string();
+    return false;
+  }
+
+  std::error_code remove_ec;
+  fs::remove(m_tmp_path, remove_ec);
+  if (remove_ec) {
+    error_msg = "Failed to remove temporary file " + m_tmp_path.string() +
+                ": " + remove_ec.message();
     return false;
   }
 
   m_bytes_written = 0;
-  m_tmp_path_open = false;
 
   return true;
 }
 
 uint64_t wav_writer::bytes_written() const { return m_bytes_written; }
 
-std::string wav_writer::file_name() const {
-  return m_tmp_path_open ? m_tmp_path.string() : m_destination_path.string();
-}
+std::string wav_writer::temp_path() const { return m_tmp_path.string(); }
 } // end namespace scribe
